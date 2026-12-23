@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3f7a28d5e14490ba6d28e41f093c517, type: 3}
+  m_Name: BannerRuntimeAssets
+  m_EditorClassIdentifier: 
+  bannerPrefab: {fileID: 5213314753468271948, guid: 15b4ccc87473d7d4b9afb88937b0b327, type: 3}
+  neutralClothTexture: {fileID: 2800000, guid: 9d5421ab8dfd7524c95c7c2051974578, type: 3}
+  redClothTexture: {fileID: 2800000, guid: fa69dae4de9d0d64dba1fa0c04acff01, type: 3}
+  blueClothTexture: {fileID: 2800000, guid: ba7cd676e4ffc1340996eb030c668e3e, type: 3}
+  neutralFlagTexture: {fileID: 2800000, guid: e7f845fc54fd8d84a8aaee7b477094bd, type: 3}
+  redFlagTexture: {fileID: 2800000, guid: 560cfa5c88d8ce64dab9952ea8788535, type: 3}
+  blueFlagTexture: {fileID: 2800000, guid: ff807576ccbd7c24dbbaea1d97775dca, type: 3}
+  captureRingShader: {fileID: 4800000, guid: b8a4e91c7d324f65a109c3e5f8721b04, type: 3}
+  captureAuraShader: {fileID: 4800000, guid: e4c92a718f364b509d2e7a14c6b83f92, type: 3}
+  billboardShader: {fileID: 4800000, guid: 1647e9845100f4d43a8eec46fbc3dfdc, type: 3}

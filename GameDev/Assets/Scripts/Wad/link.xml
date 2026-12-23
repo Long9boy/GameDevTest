@@ -1,0 +1,27 @@
+<linker>
+  <!-- Preserve game, champion, cloth, water, and VFX runtime scripts for IL2CPP thin-client builds loading .wad AssetBundles -->
+  <assembly fullname="Assembly-CSharp" preserve="all" />
+  <assembly fullname="MagicaClothV2" preserve="all" />
+  <assembly fullname="AllIn1VfxAssmebly" preserve="all" />
+  <assembly fullname="sc.terrain.painter.runtime" preserve="all" />
+
+  <!-- Preserve Unity engine modules referenced dynamically by World.wad and Champion .wad bundles -->
+  <assembly fullname="UnityEngine.CoreModule" preserve="all" />
+  <assembly fullname="UnityEngine.PhysicsModule" preserve="all" />
+  <assembly fullname="UnityEngine.TerrainModule" preserve="all" />
+  <assembly fullname="UnityEngine.TerrainPhysicsModule" preserve="all" />
+  <assembly fullname="UnityEngine.AnimationModule" preserve="all" />
+  <assembly fullname="UnityEngine.ParticleSystemModule" preserve="all" />
+  <assembly fullname="UnityEngine.AudioModule" preserve="all" />
+  <assembly fullname="UnityEngine.ClothModule" preserve="all" />
+  <assembly fullname="UnityEngine.WindModule" preserve="all" />
+  <assembly fullname="UnityEngine.AIModule" preserve="all" />
+  <assembly fullname="UnityEngine.DirectorModule" preserve="all" />
+  <assembly fullname="UnityEngine.AssetBundleModule" preserve="all" />
+  <assembly fullname="UnityEngine.ImageConversionModule" preserve="all" />
+  <assembly fullname="Unity.RenderPipelines.HighDefinition.Runtime" preserve="all" />
+  <assembly fullname="Unity.RenderPipelines.Core.Runtime" preserve="all" />
+  <assembly fullname="Unity.Cinemachine" preserve="all" />
+  <assembly fullname="Unity.Animation.Rigging" preserve="all" />
+  <assembly fullname="Unity.InputSystem" preserve="all" />
+</linker>
