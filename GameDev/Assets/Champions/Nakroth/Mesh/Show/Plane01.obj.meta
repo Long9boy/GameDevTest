@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: e760fec296caecfb3f92e8dc9aac2a7b
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Plane01_0Mat
+    second: {fileID: 2100000, guid: dd50eb276062792dffae8ac0e2dd1c4b, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: a49906b1cdf483e5e0580617378000c5
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EF_GW_lobby_hanxin_qiliu_002_0Mat
+    second: {fileID: 2100000, guid: 04248a24e23eb70c8ced4d0b8a2a068b, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

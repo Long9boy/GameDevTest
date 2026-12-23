@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 7e1e389b4ce6b2125cda19601fe436f9
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EF_LCYJ_E_5372_plane011_1_0Mat
+    second: {fileID: 2100000, guid: 9ca1e7d815648b3b85ecc4dfed370e79, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

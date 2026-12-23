@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 619d65e3effa5cd8010cb13caa966e03
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EF_LJ_1677_wind_05_0Mat
+    second: {fileID: 2100000, guid: 013d691421482d26434af3278f025461, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

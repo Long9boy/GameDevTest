@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 784b5df28a8a7ea1cf3ffc00fd1d895d
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: 1501_HanXin_Mid_0Mat
+    second: {fileID: 2100000, guid: cd9a7f8f2b41e04e7c44dc7c45a7058f, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

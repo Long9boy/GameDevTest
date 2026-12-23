@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 66da99444ddf03afa2967ae1bed64ea7
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: 15010_HanXin_High_Weapon_EF_0Mat
+    second: {fileID: 2100000, guid: df7f243ff4139d88920f4cadd2ffafff, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

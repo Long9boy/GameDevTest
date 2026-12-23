@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 7fe64ab03275c2b316de47d66755d24d
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cone001_0Mat
+    second: {fileID: 2100000, guid: 2fc32603510667faae59a77c165a5854, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

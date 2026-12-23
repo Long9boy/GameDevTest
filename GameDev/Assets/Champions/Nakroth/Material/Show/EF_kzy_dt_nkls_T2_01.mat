@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: EF_kzy_dt_nkls_T2_01
+  m_Shader: {fileID: 4800000, guid: c0e30752fc0551bd8828fceb5ea4ad00, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3000
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex1:
+        m_Texture: {fileID: 2800000, guid: 9eaef0681f4f6c88212c7453a1640e6a, type: 3}
+        m_Scale: {x: 0.5, y: 60}
+        m_Offset: {x: 0.59, y: 5}
+    - _MainTex2:
+        m_Texture: {fileID: 2800000, guid: b4188c1028b38e474f4727cc535edef6, type: 3}
+        m_Scale: {x: 0, y: 5}
+        m_Offset: {x: 0, y: 1.48}
+    m_Ints: []
+    m_Floats:
+    - _ScrollX: 0
+    - _ScrollY: 0
+    - _Scroll2X: -30
+    - _Scroll2Y: 0
+    - _MMultiplier: 1.2
+    - _AlphaIntensity: 1
+    - _Shining: 0
+    - _UseTex2: 1
+    - _UseLumaAlpha: 0
+    - _UseLumaAlpha2: 0
+    - _SrcBlend: 5
+    - _DstBlend: 10
+    - _CullMode: 0
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _MainTex_Color: {r: 1, g: 1, b: 1, a: 1}
+    - _TintColor: {r: 1, g: 1, b: 1, a: 1}
+    - _MainTex_Scroll: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

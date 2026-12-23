@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 22a4c0aa518abde9eb0be2082692e8c2
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ms_CPdr_lqy_001_0Mat
+    second: {fileID: 2100000, guid: 01d72c744645b1e942f473529fd52417, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

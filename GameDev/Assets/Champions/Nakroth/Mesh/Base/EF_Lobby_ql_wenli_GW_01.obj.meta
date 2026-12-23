@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 01f9ff37166b40ccbf1ab41524f6f3e7
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EF_Lobby_ql_wenli_GW_01_0Mat
+    second: {fileID: 2100000, guid: 819111cfe88866181725a9f825818a4c, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

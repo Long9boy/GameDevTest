@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 15010_HanXin_Motuo_ShowVeryHigh
+  m_Shader: {fileID: 4800000, guid: 3e8a6b25c14d49f08a7c2d5e91b4f3a8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 2000
+  stringTagMap:
+    RenderType: Opaque
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 099d0c79b90b76188202a5bf80b7d509, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskTex:
+        m_Texture: {fileID: 2800000, guid: ae7c11a8f1a6b9738e3705e4548abeec, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FaceSDFTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PupilTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ToonMode: 0
+    - _MaskChannel: 0
+    - _Brightness: 1.08
+    - _MaskAOStrength: 0.48
+    - _ShadowThreshold: 0.44
+    - _ShadowFeather: 0.035
+    - _CreviceThreshold: 0.2
+    - _UseCustomLight: 0
+    - _MainLightInfluence: 0.82
+    - _RimPower: 2.8
+    - _RimThreshold: 0.5
+    - _RimStrength: 0.75
+    - _SpecThreshold: 0.85
+    - _SpecStrength: 0.4
+    - _OutlineWidth: 1.35
+    - _OutlineAlbedoMix: 0.45
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _ShadowColor1: {r: 0.56, g: 0.68, b: 0.9, a: 1}
+    - _ShadowColor2: {r: 0.38, g: 0.48, b: 0.74, a: 1}
+    - _SkinShdColor: {r: 0.85, g: 0.74, b: 0.89, a: 1}
+    - _CustomLightDir: {r: 0.55, g: 0.42, b: 0.72, a: 0}
+    - _RimColor: {r: 0.32, g: 0.78, b: 1.25, a: 1}
+    - _SpecColor: {r: 1, g: 1, b: 1, a: 1}
+    - _EyeIrisColor: {r: 0.22, g: 0.88, b: 1.32, a: 1}
+    - _EyeRingColor: {r: 0.06, g: 0.28, b: 0.76, a: 1}
+    - _EyePupilColor: {r: 0.04, g: 0.12, b: 0.34, a: 1}
+    - _OutlineColor: {r: 0.08, g: 0.12, b: 0.24, a: 1}
+    - _FaceForwardWS: {r: 0, g: 0, b: 1, a: 0}
+    - _FaceRightWS: {r: 1, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

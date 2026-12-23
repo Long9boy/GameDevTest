@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 898151104c63836d36db16bbe91fa942
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EF_GW_lobby_hanxin_trail_02_0Mat
+    second: {fileID: 2100000, guid: 92097d51c6eabf0ee737ec4adf1b1be1, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

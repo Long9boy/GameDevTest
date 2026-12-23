@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: bf854bfab599079df45ed31d8e51c212
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tube001_0Mat
+    second: {fileID: 2100000, guid: 1bf54b19440227b44fccc473227425f8, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

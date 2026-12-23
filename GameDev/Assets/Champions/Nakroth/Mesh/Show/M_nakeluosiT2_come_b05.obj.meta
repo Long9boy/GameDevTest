@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: d551956d203ed6b865aff92c395e9b4e
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_nakeluosiT2_come_b05_0Mat
+    second: {fileID: 2100000, guid: 254d1ec1ed7ccbf114a46e6a3eb1a0c9, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: daba3a3a1660abce9dd3d1965c6a668c
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: 15010_HanXin_High_Skin1_0Mat
+    second: {fileID: 2100000, guid: fa727b69e2c0c7561bf7d9561dacb535, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

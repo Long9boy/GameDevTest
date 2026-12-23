@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 1c7db1c6a7570baba09de48532bf0743
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EF_GW_lobby_hanxin_daoguang_010_0Mat
+    second: {fileID: 2100000, guid: 63f975f7f76bd5d57ac08aba78b0aac0, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: b6d99cad92d1502b4ceb24b4e4fc4b43
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EF_CDXQ_Nakeluosi_plane811_0Mat
+    second: {fileID: 2100000, guid: 82bc4c9f9cedc7ffe7c628f7c1484379, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 0cd6437d3d5dd5e2537aac6920e8e2b9
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Object005_0Mat
+    second: {fileID: 2100000, guid: 8e15f1f621506b5edab2f2d8e05ffc55, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

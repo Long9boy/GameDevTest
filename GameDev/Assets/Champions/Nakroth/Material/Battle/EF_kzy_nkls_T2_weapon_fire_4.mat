@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: EF_kzy_nkls_T2_weapon_fire_4
+  m_Shader: {fileID: 4800000, guid: f28cb24f36d78aaa52fcfbac50c5cd83, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3000
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FireTex:
+        m_Texture: {fileID: 2800000, guid: f0795c5849d26ebfbcf4c2420c153345, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DisplaceMap:
+        m_Texture: {fileID: 2800000, guid: 35b62d7579d673beee37a113f03058a1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DissolveTex:
+        m_Texture: {fileID: 2800000, guid: 03f183abdd8a61d40ab50fd3dfbd8550, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _DisStrength: 0.05
+    - _DissolveAlpha: 0.89
+    - _DissolveUVPower: 2.5
+    - _DissolveGlowPower: 14.03
+    - _ColorPower: 0.64
+    - _AlphaVal: 1
+    - _CullMode: 2
+    m_Colors:
+    - _Displace_SV: {r: 2, g: 1, b: 0, a: -1}
+    - _Dissolve_SV: {r: 10, g: 5, b: 0, a: -3}
+    - _FireColor: {r: 1.86643, g: 36.9693, b: 178.243, a: 1}
+    - _EmissiveColor1: {r: 0, g: 0.036766, b: 0.509434, a: 1}
+    - _EmissiveColor2: {r: 0, g: 0, b: 0, a: 1}
+    - _GlowColor: {r: 240.913, g: 547.578, b: 2553.68, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

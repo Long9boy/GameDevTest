@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 83afd1e851024f59e9d6dbbbb1ae36bd
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: 15010_HanXin_High_eyes_0Mat
+    second: {fileID: 2100000, guid: d44cf312bc29d48bab0a0193bcedd2ba, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

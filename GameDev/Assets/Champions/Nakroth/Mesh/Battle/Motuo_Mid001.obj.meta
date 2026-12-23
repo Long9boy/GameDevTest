@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: e8e91feca2656a01b35200746b5dfadb
+ModelImporter:
+  serializedVersion: 21300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Motuo_Mid001_0Mat
+    second: {fileID: 2100000, guid: 92f3230742241fd69b94fbda37690e2d, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 1
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    isReadable: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

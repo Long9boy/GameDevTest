@@ -1,0 +1,3490 @@
+{
+  "hero": "15010_hanxin (Nakroth)",
+  "unity_version": "2022.3.5f1",
+  "target_platform": 13,
+  "stats": {
+    "anim_Base": 17,
+    "anim_Battle": 51,
+    "anim_Show": 9,
+    "anim_total": 77,
+    "mat_Base": 41,
+    "mat_Battle": 80,
+    "mat_Show": 113,
+    "mat_tex_linked": 286,
+    "mat_tex_unlinked": 52,
+    "mat_total": 234,
+    "mesh_Base": 28,
+    "mesh_Battle": 93,
+    "mesh_Show": 55,
+    "mesh_total": 176,
+    "tex_Base": 76,
+    "tex_Battle": 131,
+    "tex_Show": 105,
+    "tex_total": 312
+  },
+  "unpacked_bundles": [
+    {
+      "group": "Battle",
+      "role": "prefab",
+      "source": "battle\\skin\\15010_hanxin_battle.assetbundle",
+      "unpacked_file": "Unpacked/15010_hanxin_battle.assets",
+      "ress_file": null,
+      "cab_id": null,
+      "types": {
+        "Animator": 60,
+        "AnimatorController": 28,
+        "AssetBundle": 1,
+        "GameObject": 1307,
+        "Material": 1,
+        "Mesh": 91,
+        "MeshFilter": 190,
+        "MeshRenderer": 190,
+        "MonoBehaviour": 29,
+        "MonoScript": 7,
+        "ParticleSystem": 231,
+        "ParticleSystemRenderer": 231,
+        "Shader": 1,
+        "SkinnedMeshRenderer": 61,
+        "Transform": 1307
+      },
+      "externals": [
+        "archive:/CAB-e7790e6a0cca01adb342499714f7168d/CAB-e7790e6a0cca01adb342499714f7168d",
+        "archive:/CAB-432838fae27cde1331e75b0ddbfb6b50/CAB-432838fae27cde1331e75b0ddbfb6b50",
+        "Library/unity default resources",
+        "archive:/CAB-cd39351b634bae2ce33729f424a8151d/CAB-cd39351b634bae2ce33729f424a8151d",
+        "archive:/CAB-c46aba433a6ffc0bd0959d50de4c11dd/CAB-c46aba433a6ffc0bd0959d50de4c11dd",
+        "Resources/unity_builtin_extra",
+        "archive:/CAB-afe547befa924251ef10167b39ccc03d/CAB-afe547befa924251ef10167b39ccc03d"
+      ]
+    },
+    {
+      "group": "Battle",
+      "role": "mat",
+      "source": "battle\\skin\\15010_hanxin_battle_raw_mat.assetbundle",
+      "unpacked_file": "Unpacked/CAB-432838fae27cde1331e75b0ddbfb6b50",
+      "ress_file": null,
+      "cab_id": "CAB-432838fae27cde1331e75b0ddbfb6b50",
+      "types": {
+        "AssetBundle": 1,
+        "Material": 79
+      },
+      "externals": [
+        "archive:/CAB-5a01594932727e57afd2bc61b8bc0bf9/CAB-5a01594932727e57afd2bc61b8bc0bf9",
+        "archive:/CAB-afe547befa924251ef10167b39ccc03d/CAB-afe547befa924251ef10167b39ccc03d",
+        "archive:/CAB-cd39351b634bae2ce33729f424a8151d/CAB-cd39351b634bae2ce33729f424a8151d",
+        "archive:/CAB-e4c6060f778611479c6754f35a926a79/CAB-e4c6060f778611479c6754f35a926a79",
+        "archive:/CAB-09347f3ef3b3edb08d1d3187462884f4/CAB-09347f3ef3b3edb08d1d3187462884f4",
+        "archive:/CAB-f42c4327657f4a9a6c0b73d90363e637/CAB-f42c4327657f4a9a6c0b73d90363e637",
+        "archive:/CAB-3436e88efab83eda99cfca7598fdd983/CAB-3436e88efab83eda99cfca7598fdd983"
+      ]
+    },
+    {
+      "group": "Battle",
+      "role": "raw_h",
+      "source": "battle\\skin\\15010_hanxin_battle_raw_h.assetbundle",
+      "unpacked_file": "Unpacked/CAB-afe547befa924251ef10167b39ccc03d",
+      "ress_file": "Unpacked/CAB-afe547befa924251ef10167b39ccc03d.resS",
+      "cab_id": "CAB-afe547befa924251ef10167b39ccc03d",
+      "types": {
+        "AnimationClip": 1,
+        "AssetBundle": 1,
+        "Texture2D": 79
+      },
+      "externals": []
+    },
+    {
+      "group": "Battle",
+      "role": "low_raw_h",
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle",
+      "unpacked_file": "Unpacked/CAB-cd39351b634bae2ce33729f424a8151d",
+      "ress_file": "Unpacked/CAB-cd39351b634bae2ce33729f424a8151d.resS",
+      "cab_id": "CAB-cd39351b634bae2ce33729f424a8151d",
+      "types": {
+        "AnimationClip": 50,
+        "AssetBundle": 1,
+        "Mesh": 2,
+        "Texture2D": 52
+      },
+      "externals": []
+    },
+    {
+      "group": "Base",
+      "role": "prefab",
+      "source": "battle\\hero\\150_hanxin_battle_base.assetbundle",
+      "unpacked_file": "Unpacked/150_hanxin_battle_base.assets",
+      "ress_file": null,
+      "cab_id": null,
+      "types": {
+        "Animation": 2,
+        "Animator": 22,
+        "AnimatorController": 6,
+        "AssetBundle": 1,
+        "GameObject": 482,
+        "Mesh": 26,
+        "MeshFilter": 42,
+        "MeshRenderer": 42,
+        "ParticleSystem": 240,
+        "ParticleSystemRenderer": 240,
+        "SkinnedMeshRenderer": 2,
+        "Transform": 482
+      },
+      "externals": [
+        "archive:/CAB-53f02c1cd6f21ec11343c32c580264d9/CAB-53f02c1cd6f21ec11343c32c580264d9",
+        "archive:/CAB-298b2fbcf9c2bbc4f903e1fa9f46afa5/CAB-298b2fbcf9c2bbc4f903e1fa9f46afa5",
+        "archive:/CAB-668cdecd07bec4c542a1735057b6f75c/CAB-668cdecd07bec4c542a1735057b6f75c",
+        "archive:/CAB-ee0baa91e3d7ba282ef88008d2c3d7da/CAB-ee0baa91e3d7ba282ef88008d2c3d7da",
+        "archive:/CAB-5f853aca64bafbe02b4dd7086924ebbd/CAB-5f853aca64bafbe02b4dd7086924ebbd",
+        "archive:/CAB-7498ed38d9f50ddb25ec4658584bfaea/CAB-7498ed38d9f50ddb25ec4658584bfaea"
+      ]
+    },
+    {
+      "group": "Base",
+      "role": "mat",
+      "source": "battle\\hero\\150_hanxin_battle_base_raw_mat.assetbundle",
+      "unpacked_file": "Unpacked/CAB-53f02c1cd6f21ec11343c32c580264d9",
+      "ress_file": null,
+      "cab_id": "CAB-53f02c1cd6f21ec11343c32c580264d9",
+      "types": {
+        "AssetBundle": 1,
+        "Material": 41
+      },
+      "externals": [
+        "archive:/CAB-5a01594932727e57afd2bc61b8bc0bf9/CAB-5a01594932727e57afd2bc61b8bc0bf9",
+        "archive:/CAB-ee0baa91e3d7ba282ef88008d2c3d7da/CAB-ee0baa91e3d7ba282ef88008d2c3d7da",
+        "archive:/CAB-5f853aca64bafbe02b4dd7086924ebbd/CAB-5f853aca64bafbe02b4dd7086924ebbd",
+        "archive:/CAB-09347f3ef3b3edb08d1d3187462884f4/CAB-09347f3ef3b3edb08d1d3187462884f4",
+        "archive:/CAB-7498ed38d9f50ddb25ec4658584bfaea/CAB-7498ed38d9f50ddb25ec4658584bfaea",
+        "archive:/CAB-3391442240e05b4574a34f43035c9cff/CAB-3391442240e05b4574a34f43035c9cff",
+        "archive:/CAB-f42c4327657f4a9a6c0b73d90363e637/CAB-f42c4327657f4a9a6c0b73d90363e637",
+        "archive:/CAB-e4c6060f778611479c6754f35a926a79/CAB-e4c6060f778611479c6754f35a926a79",
+        "archive:/CAB-3436e88efab83eda99cfca7598fdd983/CAB-3436e88efab83eda99cfca7598fdd983"
+      ]
+    },
+    {
+      "group": "Base",
+      "role": "raw_h",
+      "source": "battle\\hero\\150_hanxin_battle_base_raw_h.assetbundle",
+      "unpacked_file": "Unpacked/CAB-5f853aca64bafbe02b4dd7086924ebbd",
+      "ress_file": "Unpacked/CAB-5f853aca64bafbe02b4dd7086924ebbd.resS",
+      "cab_id": "CAB-5f853aca64bafbe02b4dd7086924ebbd",
+      "types": {
+        "AnimationClip": 3,
+        "AssetBundle": 1,
+        "Mesh": 1,
+        "Texture2D": 35
+      },
+      "externals": []
+    },
+    {
+      "group": "Base",
+      "role": "low_raw_h",
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle",
+      "unpacked_file": "Unpacked/CAB-7498ed38d9f50ddb25ec4658584bfaea",
+      "ress_file": "Unpacked/CAB-7498ed38d9f50ddb25ec4658584bfaea.resS",
+      "cab_id": "CAB-7498ed38d9f50ddb25ec4658584bfaea",
+      "types": {
+        "AnimationClip": 14,
+        "AssetBundle": 1,
+        "Avatar": 1,
+        "Mesh": 1,
+        "Sprite": 6,
+        "Texture2D": 41
+      },
+      "externals": []
+    },
+    {
+      "group": "Show",
+      "role": "prefab",
+      "source": "show\\skin\\15010_hanxin_show.assetbundle",
+      "unpacked_file": "Unpacked/15010_hanxin_show.assets",
+      "ress_file": null,
+      "cab_id": null,
+      "types": {
+        "Animation": 3,
+        "Animator": 12,
+        "AnimatorController": 5,
+        "AssetBundle": 1,
+        "Camera": 1,
+        "GameObject": 853,
+        "Light": 2,
+        "Mesh": 44,
+        "MeshFilter": 92,
+        "MeshRenderer": 92,
+        "MonoBehaviour": 9,
+        "MonoScript": 7,
+        "ParticleSystem": 153,
+        "ParticleSystemRenderer": 153,
+        "SkinnedMeshRenderer": 34,
+        "Transform": 853
+      },
+      "externals": [
+        "archive:/CAB-a81a11b25e78b6af32e03ef68bda7f24/CAB-a81a11b25e78b6af32e03ef68bda7f24",
+        "archive:/CAB-8f79454c626fff5622cfcebe433d756f/CAB-8f79454c626fff5622cfcebe433d756f",
+        "archive:/CAB-d64a5859832f53782ab88b93aab019fc/CAB-d64a5859832f53782ab88b93aab019fc",
+        "archive:/CAB-bfcee895511ce593eb32366001ccd988/CAB-bfcee895511ce593eb32366001ccd988",
+        "Library/unity default resources"
+      ]
+    },
+    {
+      "group": "Show",
+      "role": "mat",
+      "source": "show\\skin\\15010_hanxin_show_raw_mat.assetbundle",
+      "unpacked_file": "Unpacked/CAB-a81a11b25e78b6af32e03ef68bda7f24",
+      "ress_file": "Unpacked/CAB-a81a11b25e78b6af32e03ef68bda7f24.resS",
+      "cab_id": "CAB-a81a11b25e78b6af32e03ef68bda7f24",
+      "types": {
+        "AssetBundle": 1,
+        "Material": 113,
+        "Texture2D": 1
+      },
+      "externals": [
+        "archive:/CAB-5a01594932727e57afd2bc61b8bc0bf9/CAB-5a01594932727e57afd2bc61b8bc0bf9",
+        "archive:/CAB-bfcee895511ce593eb32366001ccd988/CAB-bfcee895511ce593eb32366001ccd988",
+        "archive:/CAB-8f79454c626fff5622cfcebe433d756f/CAB-8f79454c626fff5622cfcebe433d756f",
+        "archive:/CAB-c2cdd0d3e2d5fba90a3623fa811ff902/CAB-c2cdd0d3e2d5fba90a3623fa811ff902",
+        "archive:/CAB-3436e88efab83eda99cfca7598fdd983/CAB-3436e88efab83eda99cfca7598fdd983",
+        "archive:/CAB-9a0f4cc9b9100e5f59cbfff98b48f2e4/CAB-9a0f4cc9b9100e5f59cbfff98b48f2e4",
+        "archive:/CAB-4955c97d6ffc99703391662dfcfb6462/CAB-4955c97d6ffc99703391662dfcfb6462",
+        "archive:/CAB-e4c6060f778611479c6754f35a926a79/CAB-e4c6060f778611479c6754f35a926a79",
+        "archive:/CAB-5662e5b89992e3f7c2b0865993c085ab/CAB-5662e5b89992e3f7c2b0865993c085ab"
+      ]
+    },
+    {
+      "group": "Show",
+      "role": "raw_h",
+      "source": "show\\skin\\15010_hanxin_show_raw_h.assetbundle",
+      "unpacked_file": "Unpacked/CAB-bfcee895511ce593eb32366001ccd988",
+      "ress_file": "Unpacked/CAB-bfcee895511ce593eb32366001ccd988.resS",
+      "cab_id": "CAB-bfcee895511ce593eb32366001ccd988",
+      "types": {
+        "AnimationClip": 8,
+        "AssetBundle": 1,
+        "MonoScript": 5,
+        "Sprite": 1,
+        "Texture2D": 81
+      },
+      "externals": []
+    },
+    {
+      "group": "Show",
+      "role": "low_raw_h",
+      "source": "show\\skin\\15010_hanxin_show_low_raw_h.assetbundle",
+      "unpacked_file": "Unpacked/CAB-8f79454c626fff5622cfcebe433d756f",
+      "ress_file": "Unpacked/CAB-8f79454c626fff5622cfcebe433d756f.resS",
+      "cab_id": "CAB-8f79454c626fff5622cfcebe433d756f",
+      "types": {
+        "AnimationClip": 1,
+        "AssetBundle": 1,
+        "Mesh": 11,
+        "Texture2D": 23
+      },
+      "externals": []
+    },
+    {
+      "group": "Battle",
+      "role": "low_mat",
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_mat.assetbundle",
+      "unpacked_file": "Unpacked/CAB-e7790e6a0cca01adb342499714f7168d",
+      "ress_file": null,
+      "cab_id": "CAB-e7790e6a0cca01adb342499714f7168d",
+      "types": {
+        "AssetBundle": 1,
+        "Material": 47
+      },
+      "externals": [
+        "archive:/CAB-5a01594932727e57afd2bc61b8bc0bf9/CAB-5a01594932727e57afd2bc61b8bc0bf9",
+        "archive:/CAB-cd39351b634bae2ce33729f424a8151d/CAB-cd39351b634bae2ce33729f424a8151d",
+        "archive:/CAB-c2cdd0d3e2d5fba90a3623fa811ff902/CAB-c2cdd0d3e2d5fba90a3623fa811ff902",
+        "archive:/CAB-3436e88efab83eda99cfca7598fdd983/CAB-3436e88efab83eda99cfca7598fdd983",
+        "archive:/CAB-f42c4327657f4a9a6c0b73d90363e637/CAB-f42c4327657f4a9a6c0b73d90363e637",
+        "archive:/CAB-09347f3ef3b3edb08d1d3187462884f4/CAB-09347f3ef3b3edb08d1d3187462884f4"
+      ]
+    },
+    {
+      "group": "Base",
+      "role": "low_mat",
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_mat.assetbundle",
+      "unpacked_file": "Unpacked/CAB-298b2fbcf9c2bbc4f903e1fa9f46afa5",
+      "ress_file": null,
+      "cab_id": "CAB-298b2fbcf9c2bbc4f903e1fa9f46afa5",
+      "types": {
+        "AssetBundle": 1,
+        "Material": 21
+      },
+      "externals": [
+        "archive:/CAB-5a01594932727e57afd2bc61b8bc0bf9/CAB-5a01594932727e57afd2bc61b8bc0bf9",
+        "archive:/CAB-7498ed38d9f50ddb25ec4658584bfaea/CAB-7498ed38d9f50ddb25ec4658584bfaea",
+        "archive:/CAB-e4c6060f778611479c6754f35a926a79/CAB-e4c6060f778611479c6754f35a926a79"
+      ]
+    },
+    {
+      "group": "Show",
+      "role": "low_mat",
+      "source": "show\\skin\\15010_hanxin_show_low_raw_mat.assetbundle",
+      "unpacked_file": "Unpacked/CAB-d64a5859832f53782ab88b93aab019fc",
+      "ress_file": null,
+      "cab_id": "CAB-d64a5859832f53782ab88b93aab019fc",
+      "types": {
+        "AssetBundle": 1,
+        "Material": 6
+      },
+      "externals": [
+        "archive:/CAB-5a01594932727e57afd2bc61b8bc0bf9/CAB-5a01594932727e57afd2bc61b8bc0bf9",
+        "archive:/CAB-8f79454c626fff5622cfcebe433d756f/CAB-8f79454c626fff5622cfcebe433d756f",
+        "archive:/CAB-3436e88efab83eda99cfca7598fdd983/CAB-3436e88efab83eda99cfca7598fdd983",
+        "archive:/CAB-c2cdd0d3e2d5fba90a3623fa811ff902/CAB-c2cdd0d3e2d5fba90a3623fa811ff902"
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack01_spell05",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack01_spell05.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Home",
+      "file": "AnimationClip/Battle/Home.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Idlerest",
+      "file": "AnimationClip/Battle/Idlerest.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Stun",
+      "file": "AnimationClip/Battle/Stun.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack_01",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack_01.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_dance_05",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_dance_05.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_WJ_15009_HanXin_ani_09",
+      "file": "AnimationClip/Battle/EF_WJ_15009_HanXin_ani_09.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack03_spell02",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack03_spell02.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_spell03_01",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_spell03_01.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_spell_02",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_spell_02.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Spell2_2",
+      "file": "AnimationClip/Battle/Spell2_2.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Atk2",
+      "file": "AnimationClip/Battle/Atk2.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_Spint",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_Spint.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Spell1_1",
+      "file": "AnimationClip/Battle/Spell1_1.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Sprint",
+      "file": "AnimationClip/Battle/Sprint.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_fs_attack_01",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_fs_attack_01.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack03_spell01_x",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack03_spell01_x.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Spell2_1",
+      "file": "AnimationClip/Battle/Spell2_1.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Idle",
+      "file": "AnimationClip/Battle/Idle.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Gohome",
+      "file": "AnimationClip/Battle/Gohome.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_spell03_2_B",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_spell03_2_B.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Run",
+      "file": "AnimationClip/Battle/Run.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_spell03_4_B",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_spell03_4_B.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Sprint_end",
+      "file": "AnimationClip/Battle/Sprint_end.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Atk3",
+      "file": "AnimationClip/Battle/Atk3.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Atk1",
+      "file": "AnimationClip/Battle/Atk1.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Atk4",
+      "file": "AnimationClip/Battle/Atk4.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_home",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_home.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack_04",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack_04.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack01_spell03",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack01_spell03.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Dance04_Run",
+      "file": "AnimationClip/Battle/Dance04_Run.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Spell1_2",
+      "file": "AnimationClip/Battle/Spell1_2.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Dance05",
+      "file": "AnimationClip/Battle/Dance05.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Dead",
+      "file": "AnimationClip/Battle/Dead.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_spell03_3_B",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_spell03_3_B.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack_03",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack_03.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_fs_spell03_B",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_fs_spell03_B.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_fs_spell03",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_fs_spell03.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Spell3",
+      "file": "AnimationClip/Battle/Spell3.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_hurt",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_hurt.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Dance01_Ciyuan",
+      "file": "AnimationClip/Battle/Dance01_Ciyuan.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Dance02_Ciyuan",
+      "file": "AnimationClip/Battle/Dance02_Ciyuan.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack03_spell01",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack03_spell01.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_fs_fade",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_fs_fade.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Run_end",
+      "file": "AnimationClip/Battle/Run_end.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_spell03_1_B",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_spell03_1_B.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_fs_attack_02",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_fs_attack_02.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "EF_kzy_nkls_T2_Gohome",
+      "file": "AnimationClip/Battle/EF_kzy_nkls_T2_Gohome.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack01_spell06",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack01_spell06.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Spell2_3",
+      "file": "AnimationClip/Battle/Spell2_3.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Battle",
+      "name": "Hanxin_CDXQ_attack01_spell02",
+      "file": "AnimationClip/Battle/Hanxin_CDXQ_attack01_spell02.anim",
+      "legacy": false,
+      "source": "battle\\skin\\15010_hanxin_battle_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "EF_L_nkls_ani_01",
+      "file": "AnimationClip/Base/EF_L_nkls_ani_01.anim",
+      "legacy": false,
+      "source": "battle\\hero\\150_hanxin_battle_base_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "EF_WJ_15000_HanXin_ani_00",
+      "file": "AnimationClip/Base/EF_WJ_15000_HanXin_ani_00.anim",
+      "legacy": false,
+      "source": "battle\\hero\\150_hanxin_battle_base_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "EF_L_nkls_ani_02",
+      "file": "AnimationClip/Base/EF_L_nkls_ani_02.anim",
+      "legacy": false,
+      "source": "battle\\hero\\150_hanxin_battle_base_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Atk1",
+      "file": "AnimationClip/Base/Atk1.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Spell2_2",
+      "file": "AnimationClip/Base/Spell2_2.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Stun",
+      "file": "AnimationClip/Base/Stun.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Idle",
+      "file": "AnimationClip/Base/Idle.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Atk3",
+      "file": "AnimationClip/Base/Atk3.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Spell2_3",
+      "file": "AnimationClip/Base/Spell2_3.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Atk2",
+      "file": "AnimationClip/Base/Atk2.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Atk4",
+      "file": "AnimationClip/Base/Atk4.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Spell1_2",
+      "file": "AnimationClip/Base/Spell1_2.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Run",
+      "file": "AnimationClip/Base/Run.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Spell2_1",
+      "file": "AnimationClip/Base/Spell2_1.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Spell3",
+      "file": "AnimationClip/Base/Spell3.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Spell1_1",
+      "file": "AnimationClip/Base/Spell1_1.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Base",
+      "name": "Dead",
+      "file": "AnimationClip/Base/Dead.anim",
+      "legacy": true,
+      "source": "battle\\hero\\150_hanxin_battle_base_low_raw_h.assetbundle"
+    },
+    {
+      "group": "Show",
+      "name": "Come",
+      "file": "AnimationClip/Show/Come.anim",
+      "legacy": true,
+      "source": "show\\skin\\15010_hanxin_show_raw_h.assetbundle"
+    },
+    {
+      "group": "Show",
+      "name": "EF_kzy_dt_nkls_T2_weapon",
+      "file": "AnimationClip/Show/EF_kzy_dt_nkls_T2_weapon.anim",
+      "legacy": false,
+      "source": "show\\skin\\15010_hanxin_show_raw_h.assetbundle"
+    },
+    {
+      "group": "Show",
+      "name": "Cam",
+      "file": "AnimationClip/Show/Cam.anim",
+      "legacy": true,
+      "source": "show\\skin\\15010_hanxin_show_raw_h.assetbundle"
+    },
+    {
+      "group": "Show",
+      "name": "EF_kzy_dt_nkls_T2_body",
+      "file": "AnimationClip/Show/EF_kzy_dt_nkls_T2_body.anim",
+      "legacy": false,
+      "source": "show\\skin\\15010_hanxin_show_raw_h.assetbundle"
+    },
+    {
+      "group": "Show",
+      "name": "EF_kzy_dt_nkls_T2_CJ",
+      "file": "AnimationClip/Show/EF_kzy_dt_nkls_T2_CJ.anim",
+      "legacy": false,
+      "source": "show\\skin\\15010_hanxin_show_raw_h.assetbundle"
+    },
+    {
+      "group": "Show",
+      "name": "EF_kzy_dt_nkls_T2_Come_01",
+      "file": "AnimationClip/Show/EF_kzy_dt_nkls_T2_Come_01.anim",
+      "legacy": false,
+      "source": "show\\skin\\15010_hanxin_show_raw_h.assetbundle"
+    },
+    {
+      "group": "Show",
+      "name": "EF_kzy_dt_nkls_T2_NPC",
+      "file": "AnimationClip/Show/EF_kzy_dt_nkls_T2_NPC.anim",
+      "legacy": false,
+      "source": "show\\skin\\15010_hanxin_show_raw_h.assetbundle"
+    },
+    {
+      "group": "Show",
+      "name": "Cam_Idleshow",
+      "file": "AnimationClip/Show/Cam_Idleshow.anim",
+      "legacy": true,
+      "source": "show\\skin\\15010_hanxin_show_raw_h.assetbundle"
+    },
+    {
+      "group": "Show",
+      "name": "Idleshow",
+      "file": "AnimationClip/Show/Idleshow.anim",
+      "legacy": true,
+      "source": "show\\skin\\15010_hanxin_show_low_raw_h.assetbundle"
+    }
+  ],
+  "material_assignments": {
+    "assigned_meshes": 172,
+    "total_meshes": 176,
+    "unassigned_meshes": [
+      "Mesh/Battle/EF_CDXQ_Nakeluosi_plane808.obj",
+      "Mesh/Battle/EF_CDXQ_Nakeluosi_plane811.obj",
+      "Mesh/Battle/EF_CDXQ_Nakeluosi_plane835.obj",
+      "Mesh/Battle/spark.obj"
+    ],
+    "urp_shaders": {
+      "opaque": "Universal Render Pipeline/Lit (933532a4fcc9baf4fa0491de14d08ed7)",
+      "vfx_transparent": "Universal Render Pipeline/Particles/Unlit (0406db5a14f94604a8c57ccfbc9f3b46)"
+    },
+    "details": [
+      {
+        "mesh": "Mesh/Base/1501_HanXin_Low.obj",
+        "unity_slots": [
+          "1501_HanXin_Low_0Mat"
+        ],
+        "materials": [
+          "1501_HanXin_Low"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/1501_HanXin_Mid.obj",
+        "unity_slots": [
+          "1501_HanXin_Mid_0Mat"
+        ],
+        "materials": [
+          "1501_HanXin_High"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/Cylinder002.obj",
+        "unity_slots": [
+          "Cylinder002_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_76"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_01.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_01_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_44"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_010.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_010_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_27"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_010_1521747396939051743.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_010_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_75"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_010_2354816256112375424.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_010_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_42"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_010_5631677526878450855.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_010_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_42"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_010_9200444319872363343.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_010_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_48"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_011.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_011_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_48"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_012.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_012_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_25"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_014.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_014_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_45"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_015.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_015_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_56"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_016.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_016_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_36"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_11.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_11_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_15"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_11_1045391135751459124.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_11_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15000_HanXin_mat_011"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_11_851934132306832755.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_11_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_29"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_daoguang_20.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_daoguang_20_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_16"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_guangci01.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_guangci01_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_38"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_qiliu_002.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_qiliu_002_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_67"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_qiliu_003.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_qiliu_003_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_07"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_GW_lobby_hanxin_trail_02.obj",
+        "unity_slots": [
+          "EF_GW_lobby_hanxin_trail_02_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_22"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_Lobby_ql_wenli_GW_01.obj",
+        "unity_slots": [
+          "EF_Lobby_ql_wenli_GW_01_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_46"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/EF_MeshSmokeSphere01.obj",
+        "unity_slots": [
+          "EF_MeshSmokeSphere01_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_73"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/Plane036.obj",
+        "unity_slots": [
+          "Plane036_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_45"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/Plane036_6611381965876060411.obj",
+        "unity_slots": [
+          "Plane036_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15000_HanXin_mat_03"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/Plane043.obj",
+        "unity_slots": [
+          "Plane043_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_30"
+        ]
+      },
+      {
+        "mesh": "Mesh/Base/Plane043_1441079659819584713.obj",
+        "unity_slots": [
+          "Plane043_0Mat"
+        ],
+        "materials": [
+          "EF_L_nkls_mat_30"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/1.obj",
+        "unity_slots": [
+          "1_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_31"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/15010_HanXin_High_Weapon_EF.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Weapon_EF_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_weapon_fire_3"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/15010_HanXin_Mid.obj",
+        "unity_slots": [
+          "15010_HanXin_Mid_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_High"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/15010_HanXin_TiShen_Mid.obj",
+        "unity_slots": [
+          "15010_HanXin_TiShen_Mid_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Tisheng_High_Run"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/15010_HanXin_TiShen_Mid_5940039731534673631.obj",
+        "unity_slots": [
+          "15010_HanXin_TiShen_Mid_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Tisheng_High_Run"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/15010_HanXin_TiShen_Mid_7531553218074504835.obj",
+        "unity_slots": [
+          "15010_HanXin_TiShen_Mid_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Tisheng_High_Run"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/15010_HanXin_TiShen_Mid_7647985176605623487.obj",
+        "unity_slots": [
+          "15010_HanXin_TiShen_Mid_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Tisheng_High_Run"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/15010_HanXin_TiShen_Mid_7743144814150387657.obj",
+        "unity_slots": [
+          "15010_HanXin_TiShen_Mid_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Tisheng_High_Run"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/15010_HanXin_TiShen_Mid_853323779801935626.obj",
+        "unity_slots": [
+          "15010_HanXin_TiShen_Mid_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Tisheng_High_Run"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/15010_HanXin_Weapon_EF.obj",
+        "unity_slots": [
+          "15010_HanXin_Weapon_EF_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_weapon_fire_3"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/1510_HanXin_Mid.obj",
+        "unity_slots": [
+          "1510_HanXin_Mid_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_High"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/2.obj",
+        "unity_slots": [
+          "2_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_31"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/3.obj",
+        "unity_slots": [
+          "3_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_31"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/4.obj",
+        "unity_slots": [
+          "4_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_31"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/5.obj",
+        "unity_slots": [
+          "5_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_31"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/5403_CDXQ_plane802.obj",
+        "unity_slots": [
+          "5403_CDXQ_plane802_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_smoke806"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/6.obj",
+        "unity_slots": [
+          "6_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_31"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/7.obj",
+        "unity_slots": [
+          "7_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_31"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/8.obj",
+        "unity_slots": [
+          "8_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_31"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/9.obj",
+        "unity_slots": [
+          "9_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_31"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Circle_xisi_028.obj",
+        "unity_slots": [
+          "Circle_xisi_028_0Mat"
+        ],
+        "materials": [
+          "EF_Mayi_ci_van_02"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Cone001.obj",
+        "unity_slots": [
+          "Cone001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_28"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Cone001_5616063606351594384.obj",
+        "unity_slots": [
+          "Cone001_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_daoguang822"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane600.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane600_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_daoguang821"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane800.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane800_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_daoguang806_x"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane801.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane801_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_crack802"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane805.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane805_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang807"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane805_1045033356359835798.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane805_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang823"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane809.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane809_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang810"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8107.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8107_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_glow8010"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8107_8762939618588564327.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8107_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_glow8006"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8108.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8108_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_smk8002"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8110.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8110_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_glow8008"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8111.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8111_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang8103"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8112.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8112_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang8104"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8115.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8115_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang8108"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane811_3391873008316957210.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane811_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang813"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane811_5404723890979685255.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane811_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_05"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8126.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8126_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_glow8026"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane813.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane813_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang814"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane813_8246552367744906433.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane813_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_04"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane814.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane814_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_010"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane814_698055090255902495.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane814_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_smoke805"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane815.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane815_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_15"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane818.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane818_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_15"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane819.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane819_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang817"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane821.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane821_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_light800"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane824.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane824_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang821"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane825.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane825_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_daoguang815_x"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane826.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane826_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_smoke808"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane827.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane827_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_glow813"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane827_6145815398671141574.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane827_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_09"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane830.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane830_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_glow819"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane831.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane831_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_light800"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane833.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane833_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_smoke808"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8361.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8361_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_smoke812"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_CDXQ_Nakeluosi_plane8362.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane8362_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_smoke812"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_LCYJ_E_16305_suikuai01.obj",
+        "unity_slots": [
+          "EF_LCYJ_E_16305_suikuai01_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_object8004"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_LCYJ_E_16305_suikuai02.obj",
+        "unity_slots": [
+          "EF_LCYJ_E_16305_suikuai02_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_object8004"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_LCYJ_E_16305_suikuai03.obj",
+        "unity_slots": [
+          "EF_LCYJ_E_16305_suikuai03_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_object8004"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/EF_LCYJ_E_5372_plane011_1.obj",
+        "unity_slots": [
+          "EF_LCYJ_E_5372_plane011_1_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_tr_trail_02"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Motuo_Mid001.obj",
+        "unity_slots": [
+          "Motuo_Mid001_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Motuo_High"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Motuo_Mid001_1634793863187748015.obj",
+        "unity_slots": [
+          "Motuo_Mid001_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Motuo_High"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Motuo_Mid001_311753385607908860.obj",
+        "unity_slots": [
+          "Motuo_Mid001_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Motuo_High"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object001.obj",
+        "unity_slots": [
+          "Object001_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang811"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object001_609079436334286308.obj",
+        "unity_slots": [
+          "Object001_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_smoke805"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object001_695133760631025320.obj",
+        "unity_slots": [
+          "Object001_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang810"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object001_8950994324795244399.obj",
+        "unity_slots": [
+          "Object001_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_03"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object002.obj",
+        "unity_slots": [
+          "Object002_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_03"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object002_4557538292184066367.obj",
+        "unity_slots": [
+          "Object002_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_smoke805"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object004.obj",
+        "unity_slots": [
+          "Object004_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_stone803"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object004_2307652685402588244.obj",
+        "unity_slots": [
+          "Object004_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_06"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object005.obj",
+        "unity_slots": [
+          "Object005_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_stone803"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object005_8650280989420848499.obj",
+        "unity_slots": [
+          "Object005_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_06"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object006.obj",
+        "unity_slots": [
+          "Object006_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_06"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object006_1782173441152114089.obj",
+        "unity_slots": [
+          "Object006_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_stone803"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object010.obj",
+        "unity_slots": [
+          "Object010_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_stone803"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Object010_4137661794808042281.obj",
+        "unity_slots": [
+          "Object010_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_06"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Plane001.obj",
+        "unity_slots": [
+          "Plane001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_19"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Plane001_3494813693736603799.obj",
+        "unity_slots": [
+          "Plane001_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang830"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Plane001_3784659979740630901.obj",
+        "unity_slots": [
+          "Plane001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_14"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Plane001_4628659772142757302.obj",
+        "unity_slots": [
+          "Plane001_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang8127"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Plane001_7014350257290473556.obj",
+        "unity_slots": [
+          "Plane001_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang803"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Plane002.obj",
+        "unity_slots": [
+          "Plane002_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang8102"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Plane006.obj",
+        "unity_slots": [
+          "Plane006_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_16"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Plane007.obj",
+        "unity_slots": [
+          "Plane007_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_26"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/Plane007_2138998270742380245.obj",
+        "unity_slots": [
+          "Plane007_0Mat"
+        ],
+        "materials": [
+          "EF_WJ_15009_HanXin_mat_07"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/ms_CPdr_lqy_001.obj",
+        "unity_slots": [
+          "ms_CPdr_lqy_001_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_glow808_x"
+        ]
+      },
+      {
+        "mesh": "Mesh/Battle/zz002.obj",
+        "unity_slots": [
+          "zz002_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_nkls_T2_25"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/111.obj",
+        "unity_slots": [
+          "111_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_76"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/11612_xisi_spell02_jiguang02.obj",
+        "unity_slots": [
+          "11612_xisi_spell02_jiguang02_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_new_02"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Body.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Body_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Body_ShowVeryHigh"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Hair.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Hair_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Hair_ShowVeryHigh"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Motuo.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Motuo_0Mat",
+          "15010_HanXin_High_Motuo_1Mat",
+          "15010_HanXin_High_Motuo_2Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Motuo_ShowVeryHigh",
+          "15010_HanXin_MotuoAphla_ShowVeryHigh",
+          "EF_kzy_dt_nkls_T2_67"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Motuo_Lz.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Motuo_Lz_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Motuo_ShowVeryHigh"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Skin.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Skin_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Face_ShowVeryHigh"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Skin1.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Skin1_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Face_ShowVeryHigh"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Tishen.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Tishen_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Tishen_ShowVeryHigh"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Tishen_6911345343052551935.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Tishen_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Tishen_ShowVeryHigh"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Tishen_EF.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Tishen_EF_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_101"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Tishen_EF2.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Tishen_EF2_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_101"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Tishen_EF_2307178137110601806.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Tishen_EF_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_88"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Weapon.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Weapon_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Tishen_ShowVeryHigh"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Weapon_EF.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Weapon_EF_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_89"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_Weapon_EF_5726775892971798613.obj",
+        "unity_slots": [
+          "15010_HanXin_High_Weapon_EF_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_89"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/15010_HanXin_High_eyes.obj",
+        "unity_slots": [
+          "15010_HanXin_High_eyes_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Eye_ShowVeryHigh"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Cone001.obj",
+        "unity_slots": [
+          "Cone001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_33"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Cone001_3821072219590375946.obj",
+        "unity_slots": [
+          "Cone001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_08"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/EF_CDXQ_Nakeluosi_plane805.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane805_0Mat"
+        ],
+        "materials": [
+          "EF_CDXQ_Nakeluosi_liuguang822"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/EF_CDXQ_Nakeluosi_plane805_1045033356359835798.obj",
+        "unity_slots": [
+          "EF_CDXQ_Nakeluosi_plane805_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_new_05"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/EF_LCYJ_Lobby_5401_Flash01.obj",
+        "unity_slots": [
+          "EF_LCYJ_Lobby_5401_Flash01_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_22"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/EF_LCYJ_Lobby_5401_Flash02.obj",
+        "unity_slots": [
+          "EF_LCYJ_Lobby_5401_Flash02_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_21"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/EF_LCYJ_Lobby_5401_Flash03.obj",
+        "unity_slots": [
+          "EF_LCYJ_Lobby_5401_Flash03_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_06"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/EF_LJ_1677_wind_05.obj",
+        "unity_slots": [
+          "EF_LJ_1677_wind_05_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_new_07"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/GeoSphere002.obj",
+        "unity_slots": [
+          "GeoSphere002_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_86"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a01.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a01_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_a02"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a02.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a02_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_a01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a02_1108316079907572678.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a02_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_84"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a03.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a03_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_84"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a03_9153391032125074984.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a03_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_a01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a04.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a04_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_a01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a05.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a05_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_a01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a_001.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a_001_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_c01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a_002.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a_002_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_c01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_a_003.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_a_003_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_c01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_b01.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_b01_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_b01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_b02.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_b02_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_b01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_b03.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_b03_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_b01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_b04.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_b04_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_b01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_come_b05.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_come_b05_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_b01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/M_nakeluosiT2_idle_a01.obj",
+        "unity_slots": [
+          "M_nakeluosiT2_idle_a01_0Mat"
+        ],
+        "materials": [
+          "T_nakeluosiT2_idle_a01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Object001.obj",
+        "unity_slots": [
+          "Object001_0Mat"
+        ],
+        "materials": [
+          "15010_HanXin_Motuo_ShowVeryHigh_EF"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Object013.obj",
+        "unity_slots": [
+          "Object013_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_c01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Object014.obj",
+        "unity_slots": [
+          "Object014_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_c01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Object015.obj",
+        "unity_slots": [
+          "Object015_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_c01"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Object023.obj",
+        "unity_slots": [
+          "Object023_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_c01_EF"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Object024.obj",
+        "unity_slots": [
+          "Object024_0Mat"
+        ],
+        "materials": [
+          "S_nakeluosiT2_come_c01_EF"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Plane001.obj",
+        "unity_slots": [
+          "Plane001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_30"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Plane001_1185698298435580731.obj",
+        "unity_slots": [
+          "Plane001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_36"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Plane01.obj",
+        "unity_slots": [
+          "Plane01_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_25"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Sphere001.obj",
+        "unity_slots": [
+          "Sphere001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_59"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Torus001.obj",
+        "unity_slots": [
+          "Torus001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_28"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Torus001_4751140767992955747.obj",
+        "unity_slots": [
+          "Torus001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_34"
+        ]
+      },
+      {
+        "mesh": "Mesh/Show/Tube001.obj",
+        "unity_slots": [
+          "Tube001_0Mat"
+        ],
+        "materials": [
+          "EF_kzy_dt_nkls_T2_02"
+        ]
+      }
+    ]
+  },
+  "prefabs": {
+    "counts": {
+      "Prefab/Battle/Hero": 2,
+      "Prefab/Battle/VFX": 72,
+      "Prefab/Show": 4
+    },
+    "total": 78,
+    "pptr_links": {
+      "anim": 9,
+      "builtin": 22,
+      "controller": 72,
+      "local": 9521,
+      "material": 1132,
+      "mesh": 563,
+      "unresolved": 2
+    },
+    "items": [
+      {
+        "name": "15010_HanXin_LOD1",
+        "file": "Prefab/Battle/Hero/15010_HanXin_LOD1.prefab",
+        "guid": "eec41a51006ceed4cc0434f74bf4b3c5",
+        "components": {
+          "Animator": 1,
+          "GameObject": 79,
+          "MeshFilter": 6,
+          "MeshRenderer": 6,
+          "ParticleSystem": 6,
+          "ParticleSystemRenderer": 6,
+          "SkinnedMeshRenderer": 2,
+          "Transform": 79
+        }
+      },
+      {
+        "name": "15010_HanXin_LOD2",
+        "file": "Prefab/Battle/Hero/15010_HanXin_LOD2.prefab",
+        "guid": "1d5b4762cc338958f6a3b4c224ad23ae",
+        "components": {
+          "Animator": 1,
+          "GameObject": 75,
+          "MeshFilter": 6,
+          "MeshRenderer": 6,
+          "ParticleSystem": 4,
+          "ParticleSystemRenderer": 4,
+          "SkinnedMeshRenderer": 2,
+          "Transform": 75
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell02",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell02.prefab",
+        "guid": "54079fd693e804c74a16b264a9ee2068",
+        "components": {
+          "Animator": 1,
+          "GameObject": 15,
+          "MeshFilter": 7,
+          "MeshRenderer": 7,
+          "ParticleSystem": 5,
+          "ParticleSystemRenderer": 5,
+          "Transform": 15
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell02_2",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell02_2.prefab",
+        "guid": "818f789450fa6e1a8fa9cd7a0949f578",
+        "components": {
+          "Animator": 1,
+          "GameObject": 24,
+          "MeshFilter": 14,
+          "MeshRenderer": 14,
+          "ParticleSystem": 6,
+          "ParticleSystemRenderer": 6,
+          "Transform": 24
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell02_2_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell02_2_mid.prefab",
+        "guid": "b849ab6885ecdb444b56a84b179202a2",
+        "components": {
+          "Animator": 1,
+          "GameObject": 15,
+          "MeshFilter": 11,
+          "MeshRenderer": 11,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "Transform": 15
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell02_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell02_mid.prefab",
+        "guid": "bc3df1ab68bed37978497716fed89206",
+        "components": {
+          "Animator": 1,
+          "GameObject": 9,
+          "MeshFilter": 5,
+          "MeshRenderer": 5,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "Transform": 9
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell03",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell03.prefab",
+        "guid": "6c659703fd3699f4af1f8eecd6530621",
+        "components": {
+          "Animator": 1,
+          "GameObject": 13,
+          "MeshFilter": 2,
+          "MeshRenderer": 2,
+          "ParticleSystem": 9,
+          "ParticleSystemRenderer": 9,
+          "Transform": 13
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell03_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell03_mid.prefab",
+        "guid": "22a47d66a50b3eb0f67defc1a42f79f2",
+        "components": {
+          "Animator": 1,
+          "GameObject": 8,
+          "MeshFilter": 2,
+          "MeshRenderer": 2,
+          "ParticleSystem": 4,
+          "ParticleSystemRenderer": 4,
+          "Transform": 8
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell04",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell04.prefab",
+        "guid": "4e1d13b68e550c4d2160a4e65ce9a6a1",
+        "components": {
+          "GameObject": 7,
+          "ParticleSystem": 6,
+          "ParticleSystemRenderer": 6,
+          "Transform": 7
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell04_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell04_mid.prefab",
+        "guid": "f10183a994518b9d4b07f2a8329d0af9",
+        "components": {
+          "GameObject": 5,
+          "ParticleSystem": 4,
+          "ParticleSystemRenderer": 4,
+          "Transform": 5
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell05",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell05.prefab",
+        "guid": "f8600c5b880038df858c8afb1a6b90a3",
+        "components": {
+          "Animator": 1,
+          "GameObject": 6,
+          "MeshFilter": 1,
+          "MeshRenderer": 1,
+          "ParticleSystem": 3,
+          "ParticleSystemRenderer": 3,
+          "Transform": 6
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell05_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell05_mid.prefab",
+        "guid": "915de5799c2e159f89b153a7c3999aa2",
+        "components": {
+          "Animator": 1,
+          "GameObject": 5,
+          "MeshFilter": 1,
+          "MeshRenderer": 1,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "Transform": 5
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell06",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell06.prefab",
+        "guid": "7c92dfba8fbceb114bc2bcefdfe2d75a",
+        "components": {
+          "Animator": 1,
+          "GameObject": 16,
+          "MeshFilter": 7,
+          "MeshRenderer": 7,
+          "ParticleSystem": 7,
+          "ParticleSystemRenderer": 7,
+          "Transform": 16
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell06_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell06_mid.prefab",
+        "guid": "df9e1484aa933842a398e00316e3ab63",
+        "components": {
+          "Animator": 1,
+          "GameObject": 8,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 3,
+          "ParticleSystemRenderer": 3,
+          "Transform": 8
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell07",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell07.prefab",
+        "guid": "566d8a2aaadc559a0e99c04a1b52786c",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "Hanxin_attack01_spell07_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack01_spell07_mid.prefab",
+        "guid": "47a2a524575cd1960849bfb21c2fa0ac",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "Hanxin_attack03_spell01",
+        "file": "Prefab/Battle/VFX/Hanxin_attack03_spell01.prefab",
+        "guid": "fa7148f28989e22d9786f3963f146e9c",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "Hanxin_attack03_spell01_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack03_spell01_mid.prefab",
+        "guid": "9510f3d7e0cd7b78b81cc9ccdcc3060a",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "Hanxin_attack03_spell03",
+        "file": "Prefab/Battle/VFX/Hanxin_attack03_spell03.prefab",
+        "guid": "db7fa27bb82c4ceb6f22fe4464656726",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "Hanxin_attack03_spell03_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack03_spell03_mid.prefab",
+        "guid": "9d90d632db7013a83634e756916cec29",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "Hanxin_attack03_spell04",
+        "file": "Prefab/Battle/VFX/Hanxin_attack03_spell04.prefab",
+        "guid": "f8f9dff99a83c24d9e0dff39d1df96d3",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "Hanxin_attack03_spell04_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack03_spell04_mid.prefab",
+        "guid": "a631a3f69e800055d2cbcadaa4333eea",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "Hanxin_attack_01",
+        "file": "Prefab/Battle/VFX/Hanxin_attack_01.prefab",
+        "guid": "b500b6965400a6a3d320a77988de95dc",
+        "components": {
+          "Animator": 1,
+          "GameObject": 9,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 3,
+          "ParticleSystemRenderer": 3,
+          "Transform": 9
+        }
+      },
+      {
+        "name": "Hanxin_attack_01_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack_01_mid.prefab",
+        "guid": "812e7303dad3e5a376a8d945901b65e6",
+        "components": {
+          "Animator": 1,
+          "GameObject": 6,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "Transform": 6
+        }
+      },
+      {
+        "name": "Hanxin_attack_02",
+        "file": "Prefab/Battle/VFX/Hanxin_attack_02.prefab",
+        "guid": "1e3295aae2d7dc5b58d73f7582138361",
+        "components": {
+          "Animator": 1,
+          "GameObject": 9,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 3,
+          "ParticleSystemRenderer": 3,
+          "Transform": 9
+        }
+      },
+      {
+        "name": "Hanxin_attack_02_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack_02_mid.prefab",
+        "guid": "7c0765757fcdbe47efdf91365daa8c7a",
+        "components": {
+          "Animator": 1,
+          "GameObject": 6,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "Transform": 6
+        }
+      },
+      {
+        "name": "Hanxin_attack_03",
+        "file": "Prefab/Battle/VFX/Hanxin_attack_03.prefab",
+        "guid": "ce4e61cab544491975535d6f67f9e60c",
+        "components": {
+          "Animator": 1,
+          "GameObject": 14,
+          "MeshFilter": 8,
+          "MeshRenderer": 8,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "Transform": 14
+        }
+      },
+      {
+        "name": "Hanxin_attack_03_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack_03_mid.prefab",
+        "guid": "cb0dc9ddd94d190eadeb35ee942d8ffa",
+        "components": {
+          "Animator": 1,
+          "GameObject": 9,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "Transform": 9
+        }
+      },
+      {
+        "name": "Hanxin_attack_04",
+        "file": "Prefab/Battle/VFX/Hanxin_attack_04.prefab",
+        "guid": "8ed2c2c4809d545ba1942a143410e600",
+        "components": {
+          "Animator": 1,
+          "GameObject": 9,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 3,
+          "ParticleSystemRenderer": 3,
+          "Transform": 9
+        }
+      },
+      {
+        "name": "Hanxin_attack_04_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_attack_04_mid.prefab",
+        "guid": "d7659bbe367767484b4cb23f98c6cbba",
+        "components": {
+          "Animator": 1,
+          "GameObject": 6,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "Transform": 6
+        }
+      },
+      {
+        "name": "Hanxin_hurt_01",
+        "file": "Prefab/Battle/VFX/Hanxin_hurt_01.prefab",
+        "guid": "1fb0b01270d877d5416f8fdcedd43afe",
+        "components": {
+          "GameObject": 8,
+          "ParticleSystem": 7,
+          "ParticleSystemRenderer": 7,
+          "Transform": 8
+        }
+      },
+      {
+        "name": "Hanxin_hurt_01_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_hurt_01_mid.prefab",
+        "guid": "86f4314db8ee767b960b280de2b439d6",
+        "components": {
+          "GameObject": 6,
+          "ParticleSystem": 5,
+          "ParticleSystemRenderer": 5,
+          "Transform": 6
+        }
+      },
+      {
+        "name": "Hanxin_hurt_02",
+        "file": "Prefab/Battle/VFX/Hanxin_hurt_02.prefab",
+        "guid": "5088e17e549d940af3b12da87f403a53",
+        "components": {
+          "Animator": 1,
+          "GameObject": 16,
+          "ParticleSystem": 3,
+          "ParticleSystemRenderer": 3,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 16
+        }
+      },
+      {
+        "name": "Hanxin_hurt_02_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_hurt_02_mid.prefab",
+        "guid": "f4464dba21dc020f0ed6d2fd848180f2",
+        "components": {
+          "Animator": 1,
+          "GameObject": 14,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 14
+        }
+      },
+      {
+        "name": "Hanxin_hurt_03",
+        "file": "Prefab/Battle/VFX/Hanxin_hurt_03.prefab",
+        "guid": "dbb8c6212b291529668b2e786e8b9906",
+        "components": {
+          "Animator": 1,
+          "GameObject": 16,
+          "ParticleSystem": 3,
+          "ParticleSystemRenderer": 3,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 16
+        }
+      },
+      {
+        "name": "Hanxin_hurt_03_mid",
+        "file": "Prefab/Battle/VFX/Hanxin_hurt_03_mid.prefab",
+        "guid": "6e2a3585cdbc903bb66c7008050d37a1",
+        "components": {
+          "Animator": 1,
+          "GameObject": 14,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 14
+        }
+      },
+      {
+        "name": "Huicheng_tongyong_01",
+        "file": "Prefab/Battle/VFX/Huicheng_tongyong_01.prefab",
+        "guid": "b8743682cd132716a3e4d594b4bf2158",
+        "components": {
+          "Animator": 1,
+          "GameObject": 139,
+          "MeshFilter": 7,
+          "MeshRenderer": 7,
+          "ParticleSystem": 24,
+          "ParticleSystemRenderer": 24,
+          "SkinnedMeshRenderer": 5,
+          "Transform": 139
+        }
+      },
+      {
+        "name": "Huicheng_tongyong_01_mid",
+        "file": "Prefab/Battle/VFX/Huicheng_tongyong_01_mid.prefab",
+        "guid": "e97c036d6d53e07322a4b39c296fe5a8",
+        "components": {
+          "Animator": 1,
+          "GameObject": 131,
+          "MeshFilter": 7,
+          "MeshRenderer": 7,
+          "ParticleSystem": 18,
+          "ParticleSystemRenderer": 18,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 131
+        }
+      },
+      {
+        "name": "T2_Spint",
+        "file": "Prefab/Battle/VFX/T2_Spint.prefab",
+        "guid": "ae066571b63703f82daa057abf56fc33",
+        "components": {
+          "Animator": 1,
+          "GameObject": 23,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 5,
+          "ParticleSystemRenderer": 5,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 23
+        }
+      },
+      {
+        "name": "T2_Spint_mid",
+        "file": "Prefab/Battle/VFX/T2_Spint_mid.prefab",
+        "guid": "a1232fa4bd41549c2b63c3753db776d5",
+        "components": {
+          "Animator": 1,
+          "GameObject": 17,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 17
+        }
+      },
+      {
+        "name": "T2_run",
+        "file": "Prefab/Battle/VFX/T2_run.prefab",
+        "guid": "58c262c956860876c59bae639e41a47e",
+        "components": {
+          "Animator": 1,
+          "GameObject": 25,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 25
+        }
+      },
+      {
+        "name": "T2_run_mid",
+        "file": "Prefab/Battle/VFX/T2_run_mid.prefab",
+        "guid": "0986ccf00e6d270bb1c9ea2f811365f7",
+        "components": {
+          "Animator": 1,
+          "GameObject": 25,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 25
+        }
+      },
+      {
+        "name": "T2_spell01_01",
+        "file": "Prefab/Battle/VFX/T2_spell01_01.prefab",
+        "guid": "233187fee4b2b7dc3156739af3858e7c",
+        "components": {
+          "Animator": 1,
+          "GameObject": 12,
+          "MeshFilter": 1,
+          "MeshRenderer": 1,
+          "ParticleSystem": 7,
+          "ParticleSystemRenderer": 7,
+          "SkinnedMeshRenderer": 2,
+          "Transform": 12
+        }
+      },
+      {
+        "name": "T2_spell01_01_mid",
+        "file": "Prefab/Battle/VFX/T2_spell01_01_mid.prefab",
+        "guid": "d0872448f6028d4fec2882a78ae3c52e",
+        "components": {
+          "Animator": 1,
+          "GameObject": 7,
+          "ParticleSystem": 3,
+          "ParticleSystemRenderer": 3,
+          "SkinnedMeshRenderer": 2,
+          "Transform": 7
+        }
+      },
+      {
+        "name": "T2_spell02_attack",
+        "file": "Prefab/Battle/VFX/T2_spell02_attack.prefab",
+        "guid": "04c803ae06a4e856e6a14f66449e3a0f",
+        "components": {
+          "Animator": 1,
+          "GameObject": 25,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 25
+        }
+      },
+      {
+        "name": "T2_spell02_attack_B",
+        "file": "Prefab/Battle/VFX/T2_spell02_attack_B.prefab",
+        "guid": "d935b91d9122a73b265a2818919da71e",
+        "components": {
+          "Animator": 1,
+          "GameObject": 25,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 25
+        }
+      },
+      {
+        "name": "T2_spell02_attack_B_mid",
+        "file": "Prefab/Battle/VFX/T2_spell02_attack_B_mid.prefab",
+        "guid": "49d098ef78611d4201f4e99d5ad4060a",
+        "components": {
+          "Animator": 1,
+          "GameObject": 23,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 23
+        }
+      },
+      {
+        "name": "T2_spell02_attack_mid",
+        "file": "Prefab/Battle/VFX/T2_spell02_attack_mid.prefab",
+        "guid": "9c9a80400888543161480bbf453300a2",
+        "components": {
+          "Animator": 1,
+          "GameObject": 23,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 23
+        }
+      },
+      {
+        "name": "T2_spell02_fade",
+        "file": "Prefab/Battle/VFX/T2_spell02_fade.prefab",
+        "guid": "e66385867d481f7ddaf978698ee415fc",
+        "components": {
+          "Animator": 1,
+          "GameObject": 34,
+          "MeshFilter": 1,
+          "MeshRenderer": 1,
+          "ParticleSystem": 6,
+          "ParticleSystemRenderer": 6,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 34
+        }
+      },
+      {
+        "name": "T2_spell02_fade_mid",
+        "file": "Prefab/Battle/VFX/T2_spell02_fade_mid.prefab",
+        "guid": "c0892b77ca51f04c76b283390f896b6a",
+        "components": {
+          "Animator": 1,
+          "GameObject": 27,
+          "ParticleSystem": 3,
+          "ParticleSystemRenderer": 3,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 27
+        }
+      },
+      {
+        "name": "T2_spell03",
+        "file": "Prefab/Battle/VFX/T2_spell03.prefab",
+        "guid": "9d5d658868f15b5d18054abf97be28dc",
+        "components": {
+          "Animator": 1,
+          "GameObject": 38,
+          "MeshFilter": 1,
+          "MeshRenderer": 1,
+          "ParticleSystem": 10,
+          "ParticleSystemRenderer": 10,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 38
+        }
+      },
+      {
+        "name": "T2_spell03_01",
+        "file": "Prefab/Battle/VFX/T2_spell03_01.prefab",
+        "guid": "f46b84fb59530556fa48a2040611160a",
+        "components": {
+          "Animator": 1,
+          "GameObject": 9,
+          "MeshFilter": 5,
+          "MeshRenderer": 5,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "Transform": 9
+        }
+      },
+      {
+        "name": "T2_spell03_01_B",
+        "file": "Prefab/Battle/VFX/T2_spell03_01_B.prefab",
+        "guid": "cd40ee72a392e8a02a94ca8a65b1c839",
+        "components": {
+          "Animator": 1,
+          "GameObject": 8,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "Transform": 8
+        }
+      },
+      {
+        "name": "T2_spell03_01_B_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_01_B_mid.prefab",
+        "guid": "a5d6ac2e61d46ed7aa68c5490068dc4b",
+        "components": {
+          "Animator": 1,
+          "GameObject": 6,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "Transform": 6
+        }
+      },
+      {
+        "name": "T2_spell03_01_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_01_mid.prefab",
+        "guid": "07aa3dde3683db677a12b694ac3afdbe",
+        "components": {
+          "Animator": 1,
+          "GameObject": 6,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "Transform": 6
+        }
+      },
+      {
+        "name": "T2_spell03_02",
+        "file": "Prefab/Battle/VFX/T2_spell03_02.prefab",
+        "guid": "60a2a93b367918cb9658df9dda19a746",
+        "components": {
+          "Animator": 1,
+          "GameObject": 9,
+          "MeshFilter": 5,
+          "MeshRenderer": 5,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "Transform": 9
+        }
+      },
+      {
+        "name": "T2_spell03_02_B",
+        "file": "Prefab/Battle/VFX/T2_spell03_02_B.prefab",
+        "guid": "b6dc5f585e3a4e368588f31f0d46d76b",
+        "components": {
+          "Animator": 1,
+          "GameObject": 8,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "Transform": 8
+        }
+      },
+      {
+        "name": "T2_spell03_02_B_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_02_B_mid.prefab",
+        "guid": "01dafc7f2c13d889ad6679e3f5071d5a",
+        "components": {
+          "Animator": 1,
+          "GameObject": 6,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "Transform": 6
+        }
+      },
+      {
+        "name": "T2_spell03_02_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_02_mid.prefab",
+        "guid": "e26457a4007369ecf316899a6de5555f",
+        "components": {
+          "Animator": 1,
+          "GameObject": 6,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "Transform": 6
+        }
+      },
+      {
+        "name": "T2_spell03_03",
+        "file": "Prefab/Battle/VFX/T2_spell03_03.prefab",
+        "guid": "44c0f5c69ff9231a31b2e128e32d02f8",
+        "components": {
+          "Animator": 1,
+          "GameObject": 13,
+          "MeshFilter": 6,
+          "MeshRenderer": 6,
+          "ParticleSystem": 4,
+          "ParticleSystemRenderer": 4,
+          "Transform": 13
+        }
+      },
+      {
+        "name": "T2_spell03_03_B",
+        "file": "Prefab/Battle/VFX/T2_spell03_03_B.prefab",
+        "guid": "ed4b719ffae1e0709ee0190791369688",
+        "components": {
+          "Animator": 1,
+          "GameObject": 10,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 4,
+          "ParticleSystemRenderer": 4,
+          "Transform": 10
+        }
+      },
+      {
+        "name": "T2_spell03_03_B_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_03_B_mid.prefab",
+        "guid": "e054a82155c7fb87aa2bbf04b920848f",
+        "components": {
+          "Animator": 1,
+          "GameObject": 7,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "Transform": 7
+        }
+      },
+      {
+        "name": "T2_spell03_03_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_03_mid.prefab",
+        "guid": "4f3b4f29010cf1f6f540eaa6f2a4d97b",
+        "components": {
+          "Animator": 1,
+          "GameObject": 7,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "Transform": 7
+        }
+      },
+      {
+        "name": "T2_spell03_04",
+        "file": "Prefab/Battle/VFX/T2_spell03_04.prefab",
+        "guid": "fc7cb6bf1ed590a4f7518d3392df2a4d",
+        "components": {
+          "Animator": 1,
+          "GameObject": 16,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 6,
+          "ParticleSystemRenderer": 6,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 16
+        }
+      },
+      {
+        "name": "T2_spell03_04_B",
+        "file": "Prefab/Battle/VFX/T2_spell03_04_B.prefab",
+        "guid": "ab46461ad86073108742f4c164198140",
+        "components": {
+          "Animator": 1,
+          "GameObject": 26,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 4,
+          "ParticleSystemRenderer": 4,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 26
+        }
+      },
+      {
+        "name": "T2_spell03_04_B_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_04_B_mid.prefab",
+        "guid": "f95858b6c5f5d58e0181fd477983ebe2",
+        "components": {
+          "Animator": 1,
+          "GameObject": 17,
+          "MeshFilter": 3,
+          "MeshRenderer": 3,
+          "ParticleSystem": 1,
+          "ParticleSystemRenderer": 1,
+          "SkinnedMeshRenderer": 2,
+          "Transform": 17
+        }
+      },
+      {
+        "name": "T2_spell03_04_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_04_mid.prefab",
+        "guid": "1ac60a5a236dadd5a28e2c111c69efcc",
+        "components": {
+          "Animator": 1,
+          "GameObject": 10,
+          "MeshFilter": 2,
+          "MeshRenderer": 2,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 10
+        }
+      },
+      {
+        "name": "T2_spell03_B",
+        "file": "Prefab/Battle/VFX/T2_spell03_B.prefab",
+        "guid": "591937d7c5a9845fcb6adac443629494",
+        "components": {
+          "Animator": 1,
+          "GameObject": 30,
+          "ParticleSystem": 4,
+          "ParticleSystemRenderer": 4,
+          "SkinnedMeshRenderer": 3,
+          "Transform": 30
+        }
+      },
+      {
+        "name": "T2_spell03_B_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_B_mid.prefab",
+        "guid": "989d6aa778164691dee0e2a102f45762",
+        "components": {
+          "Animator": 1,
+          "GameObject": 26,
+          "ParticleSystem": 2,
+          "ParticleSystemRenderer": 2,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 26
+        }
+      },
+      {
+        "name": "T2_spell03_mid",
+        "file": "Prefab/Battle/VFX/T2_spell03_mid.prefab",
+        "guid": "499591e58e3677e17fc6fe5dcbbd1a13",
+        "components": {
+          "Animator": 1,
+          "GameObject": 31,
+          "ParticleSystem": 6,
+          "ParticleSystemRenderer": 6,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 31
+        }
+      },
+      {
+        "name": "hanxin_attack03_spell05",
+        "file": "Prefab/Battle/VFX/hanxin_attack03_spell05.prefab",
+        "guid": "178b5bc72ab559d61f52e4019cae081b",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "hanxin_attack03_spell05_mid",
+        "file": "Prefab/Battle/VFX/hanxin_attack03_spell05_mid.prefab",
+        "guid": "b9e8c16b55750af28a448ab858be6d0f",
+        "components": {
+          "GameObject": 1,
+          "Transform": 1
+        }
+      },
+      {
+        "name": "huijidi_01",
+        "file": "Prefab/Battle/VFX/huijidi_01.prefab",
+        "guid": "a724150782e42fa1cd78bfde9de76d51",
+        "components": {
+          "Animator": 1,
+          "GameObject": 23,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 5,
+          "ParticleSystemRenderer": 5,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 23
+        }
+      },
+      {
+        "name": "huijidi_01_mid",
+        "file": "Prefab/Battle/VFX/huijidi_01_mid.prefab",
+        "guid": "eb97d85d14b7a3bd74092bd6264a53cc",
+        "components": {
+          "Animator": 1,
+          "GameObject": 22,
+          "MeshFilter": 4,
+          "MeshRenderer": 4,
+          "ParticleSystem": 4,
+          "ParticleSystemRenderer": 4,
+          "SkinnedMeshRenderer": 1,
+          "Transform": 22
+        }
+      },
+      {
+        "name": "15010_HanXin_Cam",
+        "file": "Prefab/Show/15010_HanXin_Cam.prefab",
+        "guid": "603a7eb8d9b785a4ee2b71b65b2f12df",
+        "components": {
+          "Animation": 1,
+          "Camera": 1,
+          "GameObject": 49,
+          "MeshFilter": 21,
+          "MeshRenderer": 21,
+          "ParticleSystem": 20,
+          "ParticleSystemRenderer": 20,
+          "Transform": 49
+        }
+      },
+      {
+        "name": "15010_HanXin_Show1",
+        "file": "Prefab/Show/15010_HanXin_Show1.prefab",
+        "guid": "82eab784cc92c1be6081811d4838aa8c",
+        "components": {
+          "Animation": 1,
+          "Animator": 5,
+          "GameObject": 344,
+          "Light": 1,
+          "MeshFilter": 18,
+          "MeshRenderer": 18,
+          "ParticleSystem": 37,
+          "ParticleSystemRenderer": 37,
+          "SkinnedMeshRenderer": 17,
+          "Transform": 344
+        }
+      },
+      {
+        "name": "15010_HanXin_Show1_node",
+        "file": "Prefab/Show/15010_HanXin_Show1_node.prefab",
+        "guid": "ba439b1b743a26dc6f3482004a7360db",
+        "components": {
+          "Animator": 2,
+          "GameObject": 117,
+          "MeshFilter": 35,
+          "MeshRenderer": 35,
+          "ParticleSystem": 59,
+          "ParticleSystemRenderer": 59,
+          "Transform": 117
+        }
+      },
+      {
+        "name": "15010_HanXin_Show2",
+        "file": "Prefab/Show/15010_HanXin_Show2.prefab",
+        "guid": "b221d9a7f4d25009ccca1db195e3efdb",
+        "components": {
+          "Animation": 1,
+          "Animator": 5,
+          "GameObject": 343,
+          "Light": 1,
+          "MeshFilter": 18,
+          "MeshRenderer": 18,
+          "ParticleSystem": 37,
+          "ParticleSystemRenderer": 37,
+          "SkinnedMeshRenderer": 17,
+          "Transform": 343
+        }
+      }
+    ]
+  }
+}
