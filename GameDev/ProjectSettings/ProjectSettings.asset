@@ -858,7 +858,7 @@ PlayerSettings:
     Android: 1
     Standalone: 1
   il2cppCompilerConfiguration:
-    Standalone: 2
+    Standalone: 1
   il2cppCodeGeneration:
     Standalone: 0
   il2cppLTOMode: {}
@@ -868,7 +868,7 @@ PlayerSettings:
   suppressCommonWarnings: 1
   allowUnsafeCode: 0
   useDeterministicCompilation: 1
-  additionalIl2CppArgs: 
+  additionalIl2CppArgs: --linker-flags="/pdbpagesize:16384"
   scriptingRuntimeVersion: 1
   gcIncremental: 1
   gcWBarrierValidation: 0

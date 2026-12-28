@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using Game.Networking;
 using Game.Wad;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -361,6 +362,7 @@ namespace Game.Wad.Editor
                 }
                 else
                 {
+                    WriteServerConfigToOutput(config);
                     Debug.Log($"[WadBuildPipeline] Build Thin Client THÀNH CÔNG! Dung lượng: {FormatBytes(report.ClientBuildSizeBytes)} ({sw.Elapsed.TotalSeconds:F1}s).");
                 }
             }
@@ -624,6 +626,8 @@ namespace Game.Wad.Editor
                 string manifestJson = JsonUtility.ToJson(wadManifest, prettyPrint: true);
                 File.WriteAllText(manifestPath, manifestJson, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 
+                WriteServerConfigToOutput(config);
+
                 report.ManifestPath = manifestPath;
                 report.Succeeded = true;
             }
@@ -640,6 +644,25 @@ namespace Game.Wad.Editor
             }
 
             return report;
+        }
+
+        public static string WriteServerConfigToOutput(WadBuildConfig config)
+        {
+            if (config == null || string.IsNullOrWhiteSpace(config.outputDirectory))
+                return string.Empty;
+
+            string serverUrl = string.IsNullOrWhiteSpace(config.serverBaseUrl)
+                ? GameServerConfig.DefaultServerUrl
+                : config.serverBaseUrl;
+            GameServerConfig.WriteConfigFile(
+                config.outputDirectory,
+                serverUrl,
+                config.buildVersion,
+                config.autoUpdateEnabled);
+
+            string writtenPath = Path.Combine(config.outputDirectory, GameServerConfig.ConfigFileName);
+            Debug.Log($"[WadBuildPipeline] Đã ghi cấu hình Dedicated Server -> '{writtenPath}' ({GameServerConfig.NormalizeBaseUrl(serverUrl)}).");
+            return writtenPath;
         }
 
         public static WadFolderVerificationSummary VerifyBuildDirectory(string wadRootDir)

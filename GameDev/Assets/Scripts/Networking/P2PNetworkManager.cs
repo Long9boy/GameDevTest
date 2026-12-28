@@ -1,39 +1,43 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using Game.Entity.Player;
 using UnityEngine;
 
 namespace Game.Networking
 {
     /// <summary>
-    /// Điều phối kết nối P2P trực tiếp trong suốt trận đấu (DontDestroyOnLoad):
-    /// - Nhận danh sách peer từ LobbyManager (lấy qua Firebase lúc kiểm tra phòng).
-    /// - Thiết lập kết nối UDP P2P trực tiếp (NAT Hole Punching / LAN / Loopback) ngay từ giai đoạn phòng chờ & tải trận.
-    /// - Trong trận: KHÔNG gọi Firebase — toàn bộ vị trí, trạng thái, đánh thường, dash, sát thương, hồi sinh,
-    ///   tiến trình chiếm cờ và điểm số được đồng bộ trực tiếp qua P2P UDP để đạt đường truyền tối đa.
+    /// Điều phối kết nối thời gian thực theo mô hình SERVER - CLIENT (DontDestroyOnLoad):
+    /// - Kết nối WebSocket (ws:// hoặc wss://) trực tiếp tới Dedicated Server trên máy chủ Ubuntu.
+    /// - KHÔNG còn kết nối P2P UDP / STUN / NAT Hole Punching.
+    /// - Trong phòng chờ: nhận đẩy trạng thái phòng tức thì (RoomStatePush) từ Dedicated Server.
+    /// - Trong trận: toàn bộ vị trí, trạng thái, đánh thường, dash, sát thương, hồi sinh,
+    ///   tiến trình chiếm cờ và điểm số đều đồng bộ qua Dedicated Server với độ trễ thấp (TCP_NODELAY).
     /// </summary>
+    [DefaultExecutionOrder(-120)]
     [DisallowMultipleComponent]
     public sealed class P2PNetworkManager : MonoBehaviour
     {
         public static P2PNetworkManager Instance { get; private set; }
 
         private const float LocalStateSendInterval = 1f / 20f; // 20 Hz cho người chơi local
-        private const float BotStateSendInterval = 1f / 15f;   // 15 Hz cho bot (chỉ Host gửi)
-        private const float BannerSyncInterval = 0.25f;        // 4 Hz đồng bộ cờ & điểm (Host)
+        private const float BotStateSendInterval = 1f / 15f;   // 15 Hz cho bot (Host mô phỏng -> gửi qua Server)
+        private const float BannerSyncInterval = 0.25f;        // 4 Hz đồng bộ cờ & điểm (Host -> Server -> Clients)
 
-        private readonly P2PTransport transport = new P2PTransport();
+        private readonly DedicatedServerClient serverClient = new DedicatedServerClient();
         private readonly Dictionary<int, PlayerEntity> slotToEntity = new Dictionary<int, PlayerEntity>(10);
         private readonly Dictionary<int, P2PRemotePlayerProxy> slotToProxy = new Dictionary<int, P2PRemotePlayerProxy>(10);
-        private readonly HashSet<string> p2pLoadedPeerUids = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> loadedPeerUids = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<int, Vector3> receivedInitialSpawns = new Dictionary<int, Vector3>(10);
 
         private float nextLocalSendTime;
         private float nextBotSendTime;
         private float nextBannerSendTime;
         private bool subscribedDamageEvent;
+        private int serverConnectedClientsInRoom;
 
-        public P2PTransport Transport => transport;
+        public DedicatedServerClient ServerClient => serverClient;
         public bool IsOnlineRoomSession { get; private set; }
         public bool IsOnlineMatchActive { get; private set; }
         public bool IsHost { get; private set; }
@@ -41,9 +45,16 @@ namespace Game.Networking
         public string LocalUid { get; private set; } = string.Empty;
         public int LocalSlotIndex { get; private set; } = -1;
         public bool HasReceivedMatchStartPacket { get; private set; }
-        public int ConnectedPeerCount => transport.ConnectedPeerCount;
-        public int AverageRttMs => transport.AverageRttMs;
+
+        public bool IsConnectedToServer => serverClient.IsConnected;
+        public int ServerRttMs => serverClient.RttMs;
+        public int ConnectedPeerCount => serverClient.IsConnected ? Mathf.Max(0, serverConnectedClientsInRoom - 1) : 0;
+        public int ConnectedClientTotal => serverClient.IsConnected ? Mathf.Max(1, serverConnectedClientsInRoom) : 0;
+        public int AverageRttMs => serverClient.RttMs;
         public IReadOnlyDictionary<int, Vector3> ReceivedInitialSpawns => receivedInitialSpawns;
+
+        /// <summary>Sự kiện kích hoạt ngay khi Dedicated Server đẩy snapshot phòng mới nhất qua WebSocket.</summary>
+        public event Action<ServerRoomService.RoomSnapshot> RoomSnapshotPushed;
 
         public static P2PNetworkManager EnsureInstance()
         {
@@ -57,7 +68,7 @@ namespace Game.Networking
                 return existing;
             }
 
-            var go = new GameObject("P2PNetworkManager");
+            var go = new GameObject("DedicatedNetworkManager");
             return go.AddComponent<P2PNetworkManager>();
         }
 
@@ -70,21 +81,23 @@ namespace Game.Networking
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            transport.PacketReceived += HandlePacketReceived;
+            serverClient.PacketReceived += HandlePacketReceived;
+            serverClient.RoomStateJsonReceived += HandleRoomStateJsonReceived;
         }
 
         private void OnDestroy()
         {
             UnsubscribeMatchEvents();
-            transport.PacketReceived -= HandlePacketReceived;
-            transport.Stop();
+            serverClient.PacketReceived -= HandlePacketReceived;
+            serverClient.RoomStateJsonReceived -= HandleRoomStateJsonReceived;
+            serverClient.Disconnect();
             if (Instance == this)
                 Instance = null;
         }
 
         private void OnApplicationQuit()
         {
-            transport.Stop();
+            serverClient.Disconnect();
         }
 
         public bool BeginRoomSession(string roomId, string uid, bool isHost, int localSlotIndex)
@@ -96,65 +109,57 @@ namespace Game.Networking
             IsOnlineRoomSession = true;
             IsOnlineMatchActive = false;
             HasReceivedMatchStartPacket = false;
-            p2pLoadedPeerUids.Clear();
+            serverConnectedClientsInRoom = 1;
+            loadedPeerUids.Clear();
             receivedInitialSpawns.Clear();
             slotToEntity.Clear();
             slotToProxy.Clear();
 
-            return transport.Start(LocalUid);
+            return serverClient.Connect(RoomId, LocalUid, LocalSlotIndex);
         }
 
         public void UpdateLocalSlotIndex(int newSlotIndex)
         {
             LocalSlotIndex = newSlotIndex;
+            serverClient.UpdateSlotIndex(newSlotIndex);
         }
 
-        public FirebaseRoomService.PeerEndpointData BuildLocalEndpointData(string displayName, bool isLoaded = false)
+        public void SyncFromRoomSnapshot(ServerRoomService.RoomSnapshot snapshot)
         {
-            return new FirebaseRoomService.PeerEndpointData
+            if (snapshot == null) return;
+            serverConnectedClientsInRoom = Mathf.Max(serverClient.IsConnected ? 1 : 0, snapshot.connectedCount);
+            if (snapshot.readyPeers != null)
             {
-                uid = LocalUid,
-                playerName = displayName ?? string.Empty,
-                slotIndex = LocalSlotIndex,
-                localIp = transport.LocalLanIp,
-                localPort = transport.LocalPort,
-                publicIp = string.IsNullOrEmpty(transport.PublicIp) ? transport.LocalLanIp : transport.PublicIp,
-                publicPort = transport.PublicPort > 0 ? transport.PublicPort : transport.LocalPort,
-                isLoaded = isLoaded,
-                updatedAt = FirebaseRestClient.UtcNowMs()
-            };
-        }
-
-        public void SyncPeersFromRoomSnapshot(FirebaseRoomService.RoomSnapshot snapshot)
-        {
-            if (snapshot == null || snapshot.peers == null)
-                return;
-
-            foreach (KeyValuePair<string, FirebaseRoomService.PeerEndpointData> kv in snapshot.peers)
+                foreach (var kv in snapshot.readyPeers)
+                {
+                    if (kv.Value && !string.IsNullOrEmpty(kv.Key))
+                        loadedPeerUids.Add(kv.Key);
+                }
+            }
+            if (snapshot.peers != null)
             {
-                FirebaseRoomService.PeerEndpointData p = kv.Value;
-                if (p == null || string.IsNullOrEmpty(p.uid) || p.uid == LocalUid)
-                    continue;
-                transport.RegisterOrUpdatePeer(p.uid, p.slotIndex, p.localIp, p.localPort, p.publicIp, p.publicPort);
-                if (p.isLoaded)
-                    p2pLoadedPeerUids.Add(p.uid);
+                foreach (var kv in snapshot.peers)
+                {
+                    if (kv.Value != null && kv.Value.isLoaded && !string.IsNullOrEmpty(kv.Value.uid))
+                        loadedPeerUids.Add(kv.Value.uid);
+                }
             }
         }
 
         public void BroadcastLocalLoadedReady()
         {
             if (!IsOnlineRoomSession) return;
-            p2pLoadedPeerUids.Add(LocalUid);
-            byte[] payload = System.Text.Encoding.UTF8.GetBytes(LocalUid);
-            transport.Broadcast(P2PPacketType.ReadyState, payload, reliable: true);
+            loadedPeerUids.Add(LocalUid);
+            byte[] payload = Encoding.UTF8.GetBytes(LocalUid);
+            serverClient.SendPacket(P2PPacketType.ReadyState, payload);
         }
 
-        public bool IsPeerReportedLoadedViaP2P(string uid)
+        public bool IsPeerReportedLoadedViaServer(string uid)
         {
-            return !string.IsNullOrEmpty(uid) && p2pLoadedPeerUids.Contains(uid);
+            return !string.IsNullOrEmpty(uid) && loadedPeerUids.Contains(uid);
         }
 
-        /// <summary>Host gửi bảng vị trí spawn khởi đầu và tín hiệu mở trận trực tiếp qua P2P cho mọi peer.</summary>
+        /// <summary>Host gửi bảng vị trí spawn khởi đầu và tín hiệu mở trận lên Dedicated Server để phát tới mọi Client.</summary>
         public void BroadcastMatchStartSpawns(Dictionary<int, Vector3> slotSpawns)
         {
             if (!IsOnlineRoomSession || slotSpawns == null) return;
@@ -169,7 +174,7 @@ namespace Game.Networking
                     bw.Write(kv.Value.y);
                     bw.Write(kv.Value.z);
                 }
-                transport.Broadcast(P2PPacketType.MatchStartSpawns, ms.ToArray(), reliable: true);
+                serverClient.SendPacket(P2PPacketType.MatchStartSpawns, ms.ToArray());
             }
         }
 
@@ -180,6 +185,8 @@ namespace Game.Networking
 
             entity.NetworkSlotIndex = slotIndex;
             entity.IsRemoteNetworkPlayer = isRemoteControlled;
+            if (entity.IsLocalPlayer)
+                LocalSlotIndex = slotIndex;
             slotToEntity[slotIndex] = entity;
 
             if (isRemoteControlled)
@@ -188,7 +195,7 @@ namespace Game.Networking
                 if (proxy == null) proxy = entity.gameObject.AddComponent<P2PRemotePlayerProxy>();
                 slotToProxy[slotIndex] = proxy;
 
-                // Tắt AI bot trên Client vì Host mô phỏng bot và đẩy trạng thái qua P2P
+                // Tắt AI bot trên Client vì Host mô phỏng bot và phát qua Dedicated Server
                 var botAI = entity.GetComponent<Game.AI.BotAIController>();
                 if (botAI != null) botAI.enabled = false;
             }
@@ -201,7 +208,7 @@ namespace Game.Networking
 
             IsOnlineMatchActive = true;
             SubscribeMatchEvents();
-            Debug.Log($"[P2PNetworkManager] Đã chuyển sang chế độ P2P trực tiếp trong trận (Peers kết nối: {ConnectedPeerCount}/{transport.PeerCount}, Host={IsHost}).");
+            Debug.Log($"[NetworkManager] Đã kích hoạt đồng bộ Server - Client WebSocket (Connected={IsConnectedToServer}, ClientsInRoom={ConnectedClientTotal}, Host={IsHost}).");
         }
 
         public void EndSession()
@@ -210,12 +217,13 @@ namespace Game.Networking
             IsOnlineMatchActive = false;
             IsOnlineRoomSession = false;
             HasReceivedMatchStartPacket = false;
+            serverConnectedClientsInRoom = 0;
             RoomId = string.Empty;
             slotToEntity.Clear();
             slotToProxy.Clear();
-            p2pLoadedPeerUids.Clear();
+            loadedPeerUids.Clear();
             receivedInitialSpawns.Clear();
-            transport.Stop();
+            serverClient.Disconnect();
         }
 
         public void NotifyEntityRespawned(PlayerEntity entity, Vector3 spawnPos)
@@ -223,7 +231,6 @@ namespace Game.Networking
             if (!IsOnlineMatchActive || entity == null || entity.NetworkSlotIndex < 0)
                 return;
 
-            // Chỉ chủ sở hữu local (hoặc Host đối với bot) mới phát sóng gói RespawnEvent
             bool iOwnThisEntity = entity.IsLocalPlayer || (IsHost && !entity.IsRemoteNetworkPlayer);
             if (!iOwnThisEntity) return;
 
@@ -235,7 +242,7 @@ namespace Game.Networking
                 bw.Write(spawnPos.y);
                 bw.Write(spawnPos.z);
                 bw.Write((ushort)entity.DeathCount);
-                transport.Broadcast(P2PPacketType.RespawnEvent, ms.ToArray(), reliable: true);
+                serverClient.SendPacket(P2PPacketType.RespawnEvent, ms.ToArray());
             }
         }
 
@@ -243,7 +250,7 @@ namespace Game.Networking
         {
             if (!IsOnlineMatchActive || slotIndex < 0) return;
             byte[] payload = { (byte)slotIndex, eventKind, attackIndex };
-            transport.Broadcast(P2PPacketType.CombatEvent, payload, reliable: true);
+            serverClient.SendPacket(P2PPacketType.CombatEvent, payload);
         }
 
         private void SubscribeMatchEvents()
@@ -265,7 +272,6 @@ namespace Game.Networking
             if (!IsOnlineMatchActive || victim == null || appliedDamage <= 0 || victim.NetworkSlotIndex < 0)
                 return;
 
-            // Nếu nguồn sát thương thuộc quyền mô phỏng của máy này -> phát DamageEvent qua P2P
             PlayerEntity attacker = damage.Source;
             bool shouldBroadcast = (attacker != null && attacker.IsLocalPlayer)
                 || (IsHost && (attacker == null || !attacker.IsRemoteNetworkPlayer));
@@ -282,7 +288,7 @@ namespace Game.Networking
                 bw.Write(damage.HasHitPosition ? damage.HitPosition.x : victim.transform.position.x);
                 bw.Write(damage.HasHitPosition ? damage.HitPosition.y : victim.transform.position.y);
                 bw.Write(damage.HasHitPosition ? damage.HitPosition.z : victim.transform.position.z);
-                transport.Broadcast(P2PPacketType.DamageEvent, ms.ToArray(), reliable: true);
+                serverClient.SendPacket(P2PPacketType.DamageEvent, ms.ToArray());
             }
         }
 
@@ -291,14 +297,14 @@ namespace Game.Networking
             if (!IsOnlineRoomSession)
                 return;
 
-            transport.Poll();
+            serverClient.Poll();
 
-            if (!IsOnlineMatchActive || transport.PeerCount == 0)
+            if (!IsOnlineMatchActive || !serverClient.IsConnected)
                 return;
 
             float now = Time.unscaledTime;
 
-            // 1. Gửi trạng thái người chơi local (20 Hz)
+            // 1. Gửi trạng thái người chơi local lên Dedicated Server (20 Hz)
             if (now >= nextLocalSendTime)
             {
                 nextLocalSendTime = now + LocalStateSendInterval;
@@ -308,7 +314,7 @@ namespace Game.Networking
                 }
             }
 
-            // 2. Host gửi trạng thái các Bot (15 Hz)
+            // 2. Host gửi trạng thái các Bot lên Dedicated Server (15 Hz)
             if (IsHost && now >= nextBotSendTime)
             {
                 nextBotSendTime = now + BotStateSendInterval;
@@ -320,7 +326,7 @@ namespace Game.Networking
                 }
             }
 
-            // 3. Host đồng bộ trạng thái Cờ & Điểm trận (4 Hz)
+            // 3. Host đồng bộ trạng thái Cờ & Điểm trận lên Dedicated Server (4 Hz)
             if (IsHost && now >= nextBannerSendTime)
             {
                 nextBannerSendTime = now + BannerSyncInterval;
@@ -367,21 +373,21 @@ namespace Game.Networking
                 bw.Write(vel.z);
                 bw.Write(gait);
                 bw.Write(flags);
-                transport.Broadcast(P2PPacketType.EntityState, ms.ToArray(), reliable: false);
+                serverClient.SendPacket(P2PPacketType.EntityState, ms.ToArray());
             }
         }
 
         /// <summary>
-        /// Gửi gói điểm trận cuối cùng qua kênh Reliable khi trận đấu kết thúc để toàn bộ Client đồng bộ màn hình thắng/MVP.
+        /// Gửi gói điểm trận cuối cùng lên Dedicated Server khi trận đấu kết thúc để toàn bộ Client đồng bộ màn hình thắng/MVP.
         /// </summary>
         public void BroadcastFinalScoresReliable()
         {
-            if (!IsOnlineMatchActive || !IsHost || transport == null || transport.PeerCount == 0)
+            if (!IsOnlineMatchActive || !IsHost || !serverClient.IsConnected)
                 return;
-            BroadcastBannersAndScores(reliable: true);
+            BroadcastBannersAndScores();
         }
 
-        private void BroadcastBannersAndScores(bool reliable = false)
+        private void BroadcastBannersAndScores()
         {
             if (MatchManager.Instance == null) return;
             IReadOnlyList<BannerCapturePoint> banners = MatchManager.Instance.ManagedBanners;
@@ -399,11 +405,19 @@ namespace Game.Networking
                     bw.Write((byte)(b != null ? b.ownerTeam : BannerCapturePoint.Team.Neutral));
                     bw.Write(b != null ? b.SignedCaptureValue : 0f);
                 }
-                transport.Broadcast(P2PPacketType.BannerAndScoreSync, ms.ToArray(), reliable: reliable);
+                serverClient.SendPacket(P2PPacketType.BannerAndScoreSync, ms.ToArray());
             }
         }
 
-        private void HandlePacketReceived(P2PTransport.PeerConnection peer, P2PPacketType type, byte[] buffer, int offset, int length)
+        private void HandleRoomStateJsonReceived(string json)
+        {
+            ServerRoomService.RoomSnapshot snap = ServerRoomService.ParseRoomSnapshot(json);
+            if (snap == null) return;
+            SyncFromRoomSnapshot(snap);
+            RoomSnapshotPushed?.Invoke(snap);
+        }
+
+        private void HandlePacketReceived(P2PPacketType type, byte[] buffer, int offset, int length)
         {
             if (length <= 0) return;
 
@@ -416,9 +430,9 @@ namespace Game.Networking
                     {
                         case P2PPacketType.ReadyState:
                         {
-                            string uid = System.Text.Encoding.UTF8.GetString(buffer, offset, length);
+                            string uid = Encoding.UTF8.GetString(buffer, offset, length);
                             if (!string.IsNullOrEmpty(uid))
-                                p2pLoadedPeerUids.Add(uid);
+                                loadedPeerUids.Add(uid);
                             break;
                         }
                         case P2PPacketType.MatchStartSpawns:
@@ -438,6 +452,9 @@ namespace Game.Networking
                         case P2PPacketType.EntityState:
                         {
                             int slotIdx = br.ReadByte();
+                            if (slotIdx == LocalSlotIndex)
+                                break;
+
                             Vector3 pos = new Vector3(br.ReadSingle(), br.ReadSingle(), br.ReadSingle());
                             float yaw = br.ReadSingle();
                             Vector3 vel = new Vector3(br.ReadSingle(), 0f, br.ReadSingle());
@@ -463,6 +480,8 @@ namespace Game.Networking
                         case P2PPacketType.CombatEvent:
                         {
                             int slotIdx = br.ReadByte();
+                            if (slotIdx == LocalSlotIndex)
+                                break;
                             byte eventKind = br.ReadByte();
                             byte attackIdx = br.ReadByte();
                             if (slotToProxy.TryGetValue(slotIdx, out P2PRemotePlayerProxy proxy) && proxy != null)
@@ -483,7 +502,6 @@ namespace Game.Networking
                             if (slotToEntity.TryGetValue(victimSlot, out PlayerEntity victim) && victim != null)
                             {
                                 slotToEntity.TryGetValue(attackerSlot, out PlayerEntity attacker);
-                                // Đồng bộ HP trực tiếp từ gói P2P mà không phát lặp lại
                                 bool prevSubscribed = subscribedDamageEvent;
                                 subscribedDamageEvent = false;
                                 try
@@ -491,7 +509,7 @@ namespace Game.Networking
                                     if (victim.IsLocalPlayer && victim.CurrentHealth > remainingHp)
                                     {
                                         int delta = victim.CurrentHealth - remainingHp;
-                                        victim.ApplyDamage(delta, attacker, "P2P", PlayerDamageType.True, hitPosition: hitPos);
+                                        victim.ApplyDamage(delta, attacker, "Server", PlayerDamageType.True, hitPosition: hitPos);
                                     }
                                     else
                                     {
@@ -547,7 +565,7 @@ namespace Game.Networking
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[P2PNetworkManager] Lỗi đọc gói tin {type}: {ex.Message}");
+                Debug.LogWarning($"[NetworkManager] Lỗi đọc gói tin {type}: {ex.Message}");
             }
         }
     }

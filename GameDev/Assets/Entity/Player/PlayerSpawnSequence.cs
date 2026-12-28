@@ -257,32 +257,48 @@ namespace Game.Entity.Player
             hasDroppedIn = true;
 
             Vector3 elevatedPos = targetGroundPos + Vector3.up * Mathf.Max(1f, dropStartHeight);
-            if (entity != null)
+            bool remoteHasLiveNetworkPos = entity != null
+                && entity.IsRemoteNetworkPlayer
+                && TryGetComponent<Game.Networking.P2PRemotePlayerProxy>(out var remoteProxy)
+                && remoteProxy.HasReceivedState;
+
+            if (entity != null && !remoteHasLiveNetworkPos)
                 entity.IsSpawnHidden = false;
 
-            SetVisualRenderersHidden(false);
-            EntityStreamingManager.Instance?.ForceRefresh();
+            if (!remoteHasLiveNetworkPos)
+            {
+                SetVisualRenderersHidden(false);
+                EntityStreamingManager.Instance?.ForceRefresh();
 
-            if (hsinMovement != null)
-            {
-                hsinMovement.BeginSpawnDropPose(elevatedPos);
-            }
-            else if (lifecycleDriver != null)
-            {
-                lifecycleDriver.BeginSpawnDropPose(elevatedPos);
-            }
-            else
-            {
-                TeleportTo(elevatedPos);
-                Animator anim = GetComponent<Animator>() ?? GetComponentInChildren<Animator>(true);
-                if (anim != null && anim.runtimeAnimatorController != null)
+                if (hsinMovement != null)
                 {
-                    anim.SetBool("Grounded", false);
-                    anim.SetTrigger("Jump");
+                    hsinMovement.BeginSpawnDropPose(elevatedPos);
+                }
+                else if (lifecycleDriver != null)
+                {
+                    lifecycleDriver.BeginSpawnDropPose(elevatedPos);
+                }
+                else
+                {
+                    TeleportTo(elevatedPos);
+                    Animator anim = GetComponent<Animator>() ?? GetComponentInChildren<Animator>(true);
+                    if (anim != null && anim.runtimeAnimatorController != null)
+                    {
+                        anim.SetBool("Grounded", false);
+                        anim.SetTrigger("Jump");
+                    }
                 }
             }
+            else if (entity != null && !entity.IsSpawnHidden)
+            {
+                SetVisualRenderersHidden(false);
+                EntityStreamingManager.Instance?.ForceRefresh();
+            }
 
-            SpawnNonLoopingDropVfx(targetGroundPos);
+            Vector3 vfxGround = remoteHasLiveNetworkPos
+                ? new Vector3(transform.position.x, targetGroundPos.y, transform.position.z)
+                : targetGroundPos;
+            SpawnNonLoopingDropVfx(vfxGround);
         }
 
         private void SpawnNonLoopingDropVfx(Vector3 groundPosition)
@@ -391,6 +407,9 @@ namespace Game.Entity.Player
             {
                 transform.position = pos;
             }
+
+            if (hsinMovement != null)
+                hsinMovement.SyncExpectedTransform();
         }
 
         private void SetVisualRenderersHidden(bool hidden)

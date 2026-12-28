@@ -284,6 +284,11 @@ namespace Game.Wad
             }
             return string.Empty;
 #else
+            // 2.5. Custom WAD directory configured by LoL-style Setup Installer in server_config.json
+            string customWadDir = Game.Networking.GameServerConfig.CustomWadDirectory;
+            if (!string.IsNullOrEmpty(customWadDir) && Directory.Exists(customWadDir))
+                return customWadDir;
+
             // 3. Standalone player: <BuildRoot>/DATA/FINAL next to GameDev.exe
             string dataParent = Directory.GetParent(Application.dataPath)?.FullName;
             if (!string.IsNullOrEmpty(dataParent))

@@ -889,7 +889,7 @@ public class MatchManager : MonoBehaviour
             string roomId = P2PNetworkManager.Instance.RoomId;
             if (Application.isPlaying)
             {
-                StartCoroutine(FirebaseRoomService.DeleteRoomRoutine(roomId));
+                StartCoroutine(ServerRoomService.DeleteRoomRoutine(roomId));
             }
         }
     }
@@ -1067,12 +1067,21 @@ public class MatchManager : MonoBehaviour
         if (p2pStatusText != null && Time.unscaledTime >= nextP2pHudTime)
         {
             nextP2pHudTime = Time.unscaledTime + 0.5f;
-            var p2p = Game.Networking.P2PNetworkManager.Instance;
-            if (p2p != null && p2p.IsOnlineMatchActive)
+            var net = Game.Networking.P2PNetworkManager.Instance;
+            if (net != null && net.IsOnlineMatchActive)
             {
-                string role = p2p.IsHost ? "Host" : "Client";
-                string rtt = p2p.AverageRttMs > 0 ? $"{p2p.AverageRttMs}ms" : "LAN/Local";
-                p2pStatusText.text = $"P2P [{role}] • {p2p.ConnectedPeerCount} peers • {rtt}";
+                string role = net.IsHost ? "Host" : "Client";
+                if (net.IsConnectedToServer)
+                {
+                    string rtt = net.ServerRttMs > 0 ? $"{net.ServerRttMs}ms" : "<1ms";
+                    p2pStatusText.text = $"Server [{role}] • Ping: {rtt}";
+                    p2pStatusText.color = net.ServerRttMs > 180 ? GameUITheme.AmberWarning : GameUITheme.EmeraldReady;
+                }
+                else
+                {
+                    p2pStatusText.text = $"Server [{role}] • Đang kết nối lại...";
+                    p2pStatusText.color = GameUITheme.CrimsonAlert;
+                }
             }
             else if (!string.IsNullOrEmpty(p2pStatusText.text))
             {

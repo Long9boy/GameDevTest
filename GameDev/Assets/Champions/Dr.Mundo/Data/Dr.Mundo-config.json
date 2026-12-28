@@ -1,0 +1,12 @@
+{
+  "hp": 3150,
+  "ad": 235,
+  "ap": 0,
+  "armor": 30,
+  "magicArmor": 24,
+  "moveSpeed": 5.9,
+  "attackSpeed": 0.96,
+  "attackRange": 2.8,
+  "walkSpeed": 2.2,
+  "sprintSpeed": 8.8
+}

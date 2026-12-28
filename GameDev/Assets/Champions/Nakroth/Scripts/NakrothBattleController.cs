@@ -4389,6 +4389,7 @@ namespace Nakroth15010
 
             if (!grounded && _currentBaseHash != HashJumpNormal && _currentBaseHash != HashJumpCombat)
             {
+                StopSprintVfx();
                 PlayBaseState(_isInCombat ? HashJumpCombat : HashJumpNormal, jumpFadeDuration, "Remote Jump");
                 return;
             }
@@ -4397,6 +4398,7 @@ namespace Nakroth15010
             {
                 if (_isInCombat)
                 {
+                    StopSprintVfx();
                     if (_currentBaseHash != HashSprintCombat)
                         EnterCombatMove(sprintHeld: true, isWalk: false, fadeDuration: locomotionFadeDuration);
                 }
@@ -4404,11 +4406,13 @@ namespace Nakroth15010
                 {
                     if (_currentBaseHash != HashSprint && _currentBaseHash != HashSprintCome)
                         PlayBaseState(HashSprint, sprintFadeDuration, "Remote Sprint");
+                    UpdateSprintVfx(true);
                 }
                 if (animator != null) animator.speed = dashing ? 1.85f : 1f;
                 return;
             }
 
+            StopSprintVfx();
             if (animator != null && !Mathf.Approximately(animator.speed, 1f))
                 animator.speed = 1f;
 

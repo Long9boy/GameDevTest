@@ -8,30 +8,31 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 using Game.AI;
 using Game.Champions.Hsin;
+using Game.Champions.DrMundo;
 using Nakroth15010;
 using Game.Entity.Player;
 using Game.Networking;
+using Game.Patcher;
 using Game.Wad;
 
 /// <summary>
-/// Quản lý Lobby, Đăng nhập/Đăng ký Firebase RTDB, Phòng chờ Online (10 người), Chọn tướng (5 cột),
-/// đồng bộ tải trận (chờ tất cả tải xong hoặc tối đa 60 giây) và bàn giao kết nối trong trận sang P2P UDP:
-/// 1. Màn hình Đăng nhập / Đăng ký: Lưu & xác thực tài khoản trên Firebase RTDB.
-/// 2. Màn hình Sảnh (Menu): Tạo phòng / Nhập ID / Chọn từ danh sách phòng đang chờ trên Firebase.
-/// 3. Phòng chờ (tối đa 10 người/máy): Đồng bộ Firebase + trao đổi địa chỉ P2P (STUN + LAN).
-/// 4. Chọn tướng: Lưới 5 cột, đồng bộ chọn/khóa tướng của mọi người chơi.
-/// 5. Vào trận: Chờ tất cả người chơi tải xong hoặc sau 60s người đã tải xong vào trước;
-///    tắt hoàn toàn polling Firebase và chạy P2P UDP trực tiếp trong trận;
-///    spawn ngẫu nhiên cách đúng 100m một cờ ngẫu nhiên (không nước, không kẹt),
-///    ẩn model 1.5s -> hiện trên cao + Jump xuống + VFX FX_LootDrop_Blue (không loop) -> mở di chuyển sau 5s.
+/// Quản lý Auto-Update kiểu Liên Minh Huyền Thoại, Đăng nhập/Đăng ký trên Dedicated Server,
+/// Phòng chờ Online (10 người), Chọn tướng (5 cột), đồng bộ tải trận (chờ tất cả tải xong hoặc tối đa 60 giây)
+/// và truyền tải thời gian thực trong trận hoàn toàn theo mô hình SERVER - CLIENT (WebSocket):
+/// 1. Màn hình Patcher Auto-Update: Đối chiếu SHA-256 delta với Server, hot-patch các gói DATA/FINAL/*.wad
+///    không cần khởi động lại, hoặc tự cập nhật .exe/DLL và mở lại game.
+/// 2. Màn hình Đăng nhập / Đăng ký: Lưu & xác thực tài khoản trên Dedicated Server.
+/// 3. Màn hình Sảnh (Menu): Tạo phòng / Nhập ID / Chọn từ danh sách phòng đang chờ trên Server.
+/// 4. Phòng chờ & Chọn tướng: Server đẩy snapshot phòng tức thì qua WebSocket (không dùng P2P UDP).
+/// 5. Vào trận: Đồng bộ 100% vị trí, chiến đấu, sát thương, hồi sinh, cờ & điểm qua Dedicated Server WebSocket.
 /// </summary>
 public class LobbyManager : MonoBehaviour
 {
     private const string WorldSceneName = "World";
     public const float MaxLoadingWaitSeconds = 60f;
-    private const float RoomPollIntervalSeconds = 0.9f;
-    private const float HeroPollIntervalSeconds = 0.7f;
-    private const float LoadingPollIntervalSeconds = 1.0f;
+    private const float RoomPollIntervalSeconds = 3.0f;
+    private const float HeroPollIntervalSeconds = 2.5f;
+    private const float LoadingPollIntervalSeconds = 1.5f;
 
     public static LobbyManager Instance { get; private set; }
 
@@ -76,6 +77,7 @@ public class LobbyManager : MonoBehaviour
 
     // UI Canvases & Panels
     private Canvas lobbyCanvas;
+    private GameObject patcherPanel;
     private GameObject authPanel;
     private GameObject menuPanel;
     private GameObject roomPanel;
@@ -86,6 +88,19 @@ public class LobbyManager : MonoBehaviour
     private Text loadingPercentText;
     private SettingsOverlayUI settingsOverlay;
     private Camera lobbyCamera;
+
+    // Auto-Updater (LoL-style Patcher UI)
+    private Text patcherStageText;
+    private Text patcherDetailText;
+    private Text patcherVersionText;
+    private Text patcherReleaseNotesText;
+    private Text patcherPercentText;
+    private Image patcherProgressFill;
+    private InputField patcherServerUrlInput;
+    private Button patcherRetryButton;
+    private Button patcherSkipButton;
+    private bool patcherRunning;
+    private Transform heroGridTransform;
 
     // Auth UI
     private bool authRegisterMode;
@@ -136,15 +151,15 @@ public class LobbyManager : MonoBehaviour
         "MẸO TƯỚNG HSIN: Chiêu Q (Hóa Cáo) giúp miễn nhiễm sát thương và lướt vượt địa hình cực nhanh!"
     };
 
-    // Trạng thái mạng & phòng online
+    // Trạng thái mạng & phòng online (Dedicated Server - Client)
     private bool isRoomHost;
     private int localSlotIndex = 0; // 0..4 Blue, 5..9 Red
     private int currentMatchSeed;
     private long currentLoadingStartUtcMs;
-    private bool firebaseRoomSyncActive;
+    private bool serverRoomSyncActive;
     private Coroutine roomPollCoroutine;
     private bool roomRequestBusy;
-    private FirebaseRoomService.RoomSnapshot latestRoomSnapshot;
+    private ServerRoomService.RoomSnapshot latestRoomSnapshot;
 
     // Cache phục vụ spawn & tải trận
     private Coroutine matchLoadCoroutine;
@@ -172,7 +187,7 @@ public class LobbyManager : MonoBehaviour
     private bool autoLockTriggered;
     private const float HeroSelectionDuration = 30f;
     private const float HeroAutoLockWindow = 3f;
-    private static readonly string[] DefaultAvailableHeroes = { "Hsin", "Nakroth" };
+    private static readonly string[] DefaultAvailableHeroes = { "Hsin", "Nakroth", "Dr.Mundo" };
     private string[] resolvedAvailableHeroes;
     private readonly Dictionary<string, GameObject> heroCards = new Dictionary<string, GameObject>();
 
@@ -234,16 +249,92 @@ public class LobbyManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
+        GameServerConfig.EnsureInitialized();
         InitSlots();
         BuildLobbyUI();
 
-        if (FirebaseAuthService.CurrentSession != null && FirebaseAuthService.CurrentSession.isLoggedIn)
+        P2PNetworkManager netMgr = P2PNetworkManager.EnsureInstance();
+        netMgr.RoomSnapshotPushed -= HandleServerRoomSnapshotPushed;
+        netMgr.RoomSnapshotPushed += HandleServerRoomSnapshotPushed;
+
+        StartAutoUpdateCheck();
+    }
+
+    private void StartAutoUpdateCheck()
+    {
+        if (patcherRunning) return;
+        ShowPatcherPanel();
+        StartCoroutine(RunAutoUpdateFlowRoutine());
+    }
+
+    private IEnumerator RunAutoUpdateFlowRoutine()
+    {
+        patcherRunning = true;
+        if (patcherRetryButton != null) patcherRetryButton.interactable = false;
+        if (patcherSkipButton != null) patcherSkipButton.interactable = false;
+
+        GameAutoUpdater.PatchResult finalResult = null;
+        yield return GameAutoUpdater.RunAutoUpdateRoutine(
+            onProgress: UpdatePatcherProgressUI,
+            onCompleted: r => finalResult = r);
+
+        patcherRunning = false;
+        if (patcherRetryButton != null) patcherRetryButton.interactable = true;
+        if (patcherSkipButton != null) patcherSkipButton.interactable = true;
+
+        if (finalResult != null && finalResult.RestartRequired)
         {
-            OnAuthSucceeded(FirebaseAuthService.CurrentSession.displayName);
+            if (patcherStageText != null)
+                patcherStageText.text = "ĐANG ÁP DỤNG CẬP NHẬT & TỰ MỞ LẠI GAME...";
+            if (patcherDetailText != null)
+                patcherDetailText.text = finalResult.Message;
+            yield break;
         }
-        else if (FirebaseAuthService.TryRestoreSavedSessionImmediate())
+
+        if (finalResult != null && finalResult.HotPatchedWads)
         {
-            OnAuthSucceeded(FirebaseAuthService.CurrentSession.displayName);
+            resolvedAvailableHeroes = null;
+            championPrefabCache.Clear();
+            RebuildHeroSelectCards();
+        }
+
+        if (finalResult != null && finalResult.Success)
+        {
+            if (patcherProgressFill != null)
+                patcherProgressFill.rectTransform.anchorMax = new Vector2(1f, 1f);
+            if (patcherPercentText != null)
+                patcherPercentText.text = "100%";
+            yield return new WaitForSecondsRealtime(0.45f);
+            ProceedAfterPatcher();
+        }
+        else
+        {
+            if (patcherStageText != null)
+            {
+                patcherStageText.text = "KHÔNG THỂ KẾT NỐI MÁY CHỦ CẬP NHẬT";
+                patcherStageText.color = GameUITheme.CrimsonAlert;
+            }
+            if (patcherDetailText != null)
+            {
+                patcherDetailText.text = finalResult != null
+                    ? finalResult.Message
+                    : "Kiểm tra lại địa chỉ Dedicated Server bên dưới rồi bấm 'LƯU & THỬ LẠI'.";
+            }
+        }
+    }
+
+    private void ProceedAfterPatcher()
+    {
+        if (patcherPanel != null)
+            patcherPanel.SetActive(false);
+
+        if (ServerAuthService.CurrentSession != null && ServerAuthService.CurrentSession.isLoggedIn)
+        {
+            OnAuthSucceeded(ServerAuthService.CurrentSession.displayName);
+        }
+        else if (ServerAuthService.TryRestoreSavedSessionImmediate())
+        {
+            OnAuthSucceeded(ServerAuthService.CurrentSession.displayName);
             StartCoroutine(VerifyRestoredSessionInBackground());
         }
         else
@@ -254,7 +345,7 @@ public class LobbyManager : MonoBehaviour
 
     private IEnumerator VerifyRestoredSessionInBackground()
     {
-        yield return FirebaseAuthService.VerifySavedSessionRoutine((verified, invalidated, message) =>
+        yield return ServerAuthService.VerifySavedSessionRoutine((verified, invalidated, message) =>
         {
             if (invalidated)
             {
@@ -265,9 +356,9 @@ public class LobbyManager : MonoBehaviour
                 return;
             }
 
-            if (verified && FirebaseAuthService.CurrentSession != null && FirebaseAuthService.CurrentSession.isLoggedIn)
+            if (verified && ServerAuthService.CurrentSession != null && ServerAuthService.CurrentSession.isLoggedIn)
             {
-                var s = FirebaseAuthService.CurrentSession;
+                var s = ServerAuthService.CurrentSession;
                 localPlayerName = string.IsNullOrWhiteSpace(s.displayName) ? s.username : s.displayName;
                 if (menuAccountText != null)
                     menuAccountText.text = $"Tài khoản: {s.displayName} (@{s.username})";
@@ -279,6 +370,8 @@ public class LobbyManager : MonoBehaviour
     {
         StopRoomPolling();
         SetLoadingTurboMode(false);
+        if (P2PNetworkManager.Instance != null)
+            P2PNetworkManager.Instance.RoomSnapshotPushed -= HandleServerRoomSnapshotPushed;
         if (Instance == this)
         {
             Instance = null;
@@ -348,11 +441,17 @@ public class LobbyManager : MonoBehaviour
         cachedDefaultFont = defaultFont;
         GameUITheme.Prewarm();
 
-        // 0. AUTH PANEL (Đăng nhập / Đăng ký Firebase RTDB — Nền Nano Banana + Huy hiệu Hoàng Kim)
+        // -1. PATCHER PANEL (Auto-Update kiểu Liên Minh Huyền Thoại — tải delta .wad & core binary)
+        patcherPanel = CreateThemedScreen(lobbyCanvas.transform, "PatcherPanel", GameUITheme.BgAuthLobby, new Color(0.03f, 0.05f, 0.09f, 1f));
+        CreatePatcherContent(patcherPanel.transform, defaultFont);
+        patcherPanel.SetActive(false);
+
+        // 0. AUTH PANEL (Đăng nhập / Đăng ký trên Dedicated Server — Nền Nano Banana + Huy hiệu Hoàng Kim)
         authPanel = CreateThemedScreen(lobbyCanvas.transform, "AuthPanel", GameUITheme.BgAuthLobby, new Color(0.04f, 0.06f, 0.10f, 1f));
         CreateAuthContent(authPanel.transform, defaultFont);
+        authPanel.SetActive(false);
 
-        // 1. MENU PANEL (Tạo phòng / Vào phòng / Danh sách phòng Firebase)
+        // 1. MENU PANEL (Tạo phòng / Vào phòng / Danh sách phòng trên Dedicated Server)
         menuPanel = CreateThemedScreen(lobbyCanvas.transform, "MenuPanel", GameUITheme.BgAuthLobby, new Color(0.05f, 0.07f, 0.11f, 1f));
         CreateMenuContent(menuPanel.transform, defaultFont);
         menuPanel.SetActive(false);
@@ -428,6 +527,110 @@ public class LobbyManager : MonoBehaviour
         return go;
     }
 
+    private void CreatePatcherContent(Transform parent, Font font)
+    {
+        GameUITheme.CreateOrnament(parent, "PatcherCrest", GameUITheme.CrestVictoryEmblem, new Vector2(0f, 415f), new Vector2(360f, 145f), Color.white);
+
+        var title = GameUITheme.CreateStyledText(parent, "CHIẾN TRƯỜNG CHIẾM CỜ", GameUITheme.DisplayFont, 46, GameUITheme.GoldHighlight,
+            new Vector2(0f, 326f), new Vector2(960f, 60f), TextAnchor.MiddleCenter, FontStyle.Bold);
+        var titleOut = title.gameObject.AddComponent<Outline>();
+        titleOut.effectColor = new Color(0.08f, 0.05f, 0.01f, 0.90f);
+        titleOut.effectDistance = new Vector2(2f, -2f);
+
+        var subPill = GameUITheme.CreateSlicedPanel(parent, "PatcherSubPill", GameUITheme.PillBadge,
+            new Vector2(0f, 274f), new Vector2(760f, 38f), new Color(1f, 1f, 1f, 0.90f), raycastTarget: false);
+        patcherVersionText = GameUITheme.CreateStyledText(subPill.transform, "CLIENT LAUNCHER  •  AUTO-UPDATE WAD  •  SERVER - CLIENT", font, 15,
+            GameUITheme.TeamBlueBright, Vector2.zero, new Vector2(730f, 28f), TextAnchor.MiddleCenter, FontStyle.Bold);
+
+        // Thẻ trung tâm giống Riot Client Patcher
+        var card = GameUITheme.CreateSlicedPanel(parent, "PatcherCard", GameUITheme.PanelObsidianGold,
+            new Vector2(0f, -40f), new Vector2(920f, 510f), Color.white);
+
+        patcherStageText = GameUITheme.CreateStyledText(card.transform, "ĐANG KIỂM TRA BẢN CẬP NHẬT...", GameUITheme.DisplayFont, 26,
+            GameUITheme.GoldHighlight, new Vector2(-90f, 194f), new Vector2(650f, 40f), TextAnchor.MiddleLeft, FontStyle.Bold);
+
+        patcherPercentText = GameUITheme.CreateStyledText(card.transform, "0%", GameUITheme.DisplayFont, 32,
+            GameUITheme.GoldHighlight, new Vector2(345f, 194f), new Vector2(140f, 42f), TextAnchor.MiddleRight, FontStyle.Bold);
+
+        GameUITheme.CreateProgressBar(card.transform, "PatcherProgressBg", new Vector2(0f, 140f), new Vector2(820f, 30f),
+            new Color(0.24f, 0.80f, 1.00f, 1f), out patcherProgressFill, insetPx: 4f);
+        patcherProgressFill.rectTransform.anchorMin = Vector2.zero;
+        patcherProgressFill.rectTransform.anchorMax = new Vector2(0f, 1f);
+        patcherProgressFill.rectTransform.offsetMin = Vector2.zero;
+        patcherProgressFill.rectTransform.offsetMax = Vector2.zero;
+
+        patcherDetailText = GameUITheme.CreateStyledText(card.transform, "Đang kết nối tới Dedicated Server...", font, 17,
+            GameUITheme.TextPrimary, new Vector2(0f, 92f), new Vector2(820f, 32f), TextAnchor.MiddleLeft, FontStyle.Bold);
+
+        GameUITheme.CreateGoldDivider(card.transform, new Vector2(0f, 60f), 800f, 12f);
+
+        // Ghi chú phiên bản
+        var notesBox = GameUITheme.CreateSlicedPanel(card.transform, "PatcherNotesBox", GameUITheme.PanelSubcard,
+            new Vector2(0f, -12f), new Vector2(820f, 108f), Color.white, raycastTarget: false);
+        patcherReleaseNotesText = GameUITheme.CreateStyledText(notesBox.transform,
+            "• Tự động tải gói .wad thay đổi (Delta SHA-256) không cần khởi động lại game.\n• Hỗ trợ cập nhật lõi Client (.exe/DLL) tự động khởi động lại.",
+            font, 16, GameUITheme.TextSecondary, Vector2.zero, new Vector2(780f, 88f), TextAnchor.MiddleLeft);
+
+        // Địa chỉ Dedicated Server (cho phép đổi tên miền EXP Cloud ngay trong Launcher)
+        GameUITheme.CreateStyledText(card.transform, "Địa chỉ Dedicated Server (HTTP / HTTPS):", font, 15,
+            GameUITheme.GoldPrimary, new Vector2(0f, -94f), new Vector2(820f, 24f), TextAnchor.MiddleLeft, FontStyle.Bold);
+        patcherServerUrlInput = GameUITheme.CreateStyledInputField(card.transform, "PatcherServerUrlInput",
+            GameServerConfig.BaseHttpUrl, "https://long9boy.expsolution.io",
+            new Vector2(0f, -132f), new Vector2(820f, 46f));
+
+        patcherRetryButton = GameUITheme.CreateStyledButton(card.transform, "BtnPatcherRetry", "LƯU SERVER & KIỂM TRA LẠI",
+            GameUITheme.ButtonStyle.GoldPrimary, new Vector2(-195f, -202f), new Vector2(380f, 54f), 18);
+        patcherRetryButton.onClick.AddListener(OnPatcherSaveAndRetryClicked);
+
+        patcherSkipButton = GameUITheme.CreateStyledButton(card.transform, "BtnPatcherSkip", "BỎ QUA • VÀO ĐĂNG NHẬP",
+            GameUITheme.ButtonStyle.SlateSecondary, new Vector2(215f, -202f), new Vector2(360f, 54f), 18);
+        patcherSkipButton.onClick.AddListener(ProceedAfterPatcher);
+    }
+
+    private void OnPatcherSaveAndRetryClicked()
+    {
+        if (patcherRunning) return;
+        if (patcherServerUrlInput != null && !string.IsNullOrWhiteSpace(patcherServerUrlInput.text))
+        {
+            GameServerConfig.SetRuntimeUrl(patcherServerUrlInput.text, persistToPrefs: true);
+            patcherServerUrlInput.text = GameServerConfig.BaseHttpUrl;
+        }
+        StartAutoUpdateCheck();
+    }
+
+    private void UpdatePatcherProgressUI(GameAutoUpdater.PatchProgress prog)
+    {
+        float p = Mathf.Clamp01(prog.Progress01);
+        if (patcherStageText != null)
+        {
+            patcherStageText.text = prog.StageTitle ?? "ĐANG CẬP NHẬT...";
+            patcherStageText.color = GameUITheme.GoldHighlight;
+        }
+        if (patcherDetailText != null)
+            patcherDetailText.text = prog.DetailText ?? string.Empty;
+        if (patcherPercentText != null)
+            patcherPercentText.text = $"{Mathf.RoundToInt(p * 100f)}%";
+        if (patcherProgressFill != null)
+            patcherProgressFill.rectTransform.anchorMax = new Vector2(p, 1f);
+        if (patcherVersionText != null && !string.IsNullOrEmpty(prog.VersionText))
+            patcherVersionText.text = $"CLIENT LAUNCHER  •  {prog.VersionText}  •  SERVER: {GameServerConfig.GetShortServerHostLabel()}";
+        if (patcherReleaseNotesText != null && !string.IsNullOrEmpty(prog.ReleaseNotes))
+            patcherReleaseNotesText.text = $"Ghi chú bản cập nhật ({prog.VersionText}):\n{prog.ReleaseNotes}";
+    }
+
+    private void ShowPatcherPanel()
+    {
+        StopRoomPolling();
+        if (patcherPanel != null) patcherPanel.SetActive(true);
+        if (authPanel != null) authPanel.SetActive(false);
+        if (menuPanel != null) menuPanel.SetActive(false);
+        if (roomPanel != null) roomPanel.SetActive(false);
+        if (heroSelectPanel != null) heroSelectPanel.SetActive(false);
+        if (loadingPanel != null) loadingPanel.SetActive(false);
+        if (patcherServerUrlInput != null)
+            patcherServerUrlInput.text = GameServerConfig.BaseHttpUrl;
+    }
+
     private void CreateAuthContent(Transform parent, Font font)
     {
         // Huy hiệu hoàng kim vương miện cánh phượng Nano Banana trên đỉnh màn hình đăng nhập
@@ -440,9 +643,14 @@ public class LobbyManager : MonoBehaviour
         titleOut.effectDistance = new Vector2(2f, -2f);
 
         var subPill = GameUITheme.CreateSlicedPanel(parent, "AuthSubtitlePill", GameUITheme.PillBadge,
-            new Vector2(0f, 304f), new Vector2(680f, 36f), new Color(1f, 1f, 1f, 0.88f), raycastTarget: false);
-        GameUITheme.CreateStyledText(subPill.transform, "ONLINE 5v5 ARENA  •  FIREBASE RTDB  •  P2P UDP TRỰC TIẾP", font, 14,
-            GameUITheme.TeamBlueBright, Vector2.zero, new Vector2(650f, 28f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            new Vector2(0f, 304f), new Vector2(740f, 36f), new Color(1f, 1f, 1f, 0.88f), raycastTarget: false);
+        GameUITheme.CreateStyledText(subPill.transform, "ONLINE 5v5 ARENA  •  SERVER - CLIENT WEBSOCKET  •  AUTO-UPDATE WAD", font, 14,
+            GameUITheme.TeamBlueBright, Vector2.zero, new Vector2(710f, 28f), TextAnchor.MiddleCenter, FontStyle.Bold);
+
+        // Nút Kiểm tra cập nhật / Đổi Server góc trên bên trái
+        var btnAuthUpdater = GameUITheme.CreateStyledButton(parent, "BtnAuthUpdater", "SERVER / CẬP NHẬT",
+            GameUITheme.ButtonStyle.AzureAction, new Vector2(-785f, 476f), new Vector2(230f, 48f), 16);
+        btnAuthUpdater.onClick.AddListener(StartAutoUpdateCheck);
 
         // Nút Cài đặt góc trên bên phải
         var btnAuthSettings = GameUITheme.CreateStyledButton(parent, "BtnAuthSettings", "CÀI ĐẶT",
@@ -469,7 +677,7 @@ public class LobbyManager : MonoBehaviour
         // Username
         GameUITheme.CreateStyledText(card.transform, "Tên đăng nhập (3-20 ký tự, không dấu)", font, 16, GameUITheme.TextSecondary,
             new Vector2(0f, 134f), new Vector2(536f, 26f), TextAnchor.MiddleLeft, FontStyle.Bold);
-        authUsernameInput = GameUITheme.CreateStyledInputField(card.transform, "AuthUsernameInput", FirebaseAuthService.LastSavedUsername,
+        authUsernameInput = GameUITheme.CreateStyledInputField(card.transform, "AuthUsernameInput", ServerAuthService.LastSavedUsername,
             "Nhập tên tài khoản...", new Vector2(0f, 94f), new Vector2(536f, 48f));
 
         // Display Name (Register only)
@@ -536,11 +744,13 @@ public class LobbyManager : MonoBehaviour
 
         authRequestBusy = true;
         if (authSubmitButton != null) authSubmitButton.interactable = false;
-        SetAuthStatus(authRegisterMode ? "Đang đăng ký tài khoản lên Firebase..." : "Đang xác thực đăng nhập trên Firebase...", new Color(0.6f, 0.85f, 1f));
+        SetAuthStatus(authRegisterMode
+            ? $"Đang đăng ký tài khoản lên Server ({GameServerConfig.GetShortServerHostLabel()})..."
+            : $"Đang xác thực đăng nhập trên Server ({GameServerConfig.GetShortServerHostLabel()})...", new Color(0.6f, 0.85f, 1f));
 
         StartCoroutine(authRegisterMode
-            ? FirebaseAuthService.RegisterRoutine(user, display, pass, confirm, HandleAuthResult)
-            : FirebaseAuthService.LoginRoutine(user, pass, HandleAuthResult));
+            ? ServerAuthService.RegisterRoutine(user, display, pass, confirm, HandleAuthResult)
+            : ServerAuthService.LoginRoutine(user, pass, HandleAuthResult));
     }
 
     private void HandleAuthResult(bool success, string message)
@@ -555,7 +765,7 @@ public class LobbyManager : MonoBehaviour
         }
 
         SetAuthStatus(message, new Color(0.35f, 0.95f, 0.55f));
-        OnAuthSucceeded(FirebaseAuthService.CurrentSession.displayName);
+        OnAuthSucceeded(ServerAuthService.CurrentSession.displayName);
     }
 
     private void SetAuthStatus(string msg, Color color)
@@ -568,6 +778,7 @@ public class LobbyManager : MonoBehaviour
     private void ShowAuthPanel()
     {
         StopRoomPolling();
+        if (patcherPanel != null) patcherPanel.SetActive(false);
         authPanel.SetActive(true);
         menuPanel.SetActive(false);
         roomPanel.SetActive(false);
@@ -578,6 +789,7 @@ public class LobbyManager : MonoBehaviour
     private void OnAuthSucceeded(string displayName)
     {
         localPlayerName = string.IsNullOrWhiteSpace(displayName) ? "Người chơi" : displayName.Trim();
+        if (patcherPanel != null) patcherPanel.SetActive(false);
         authPanel.SetActive(false);
         menuPanel.SetActive(true);
         roomPanel.SetActive(false);
@@ -585,10 +797,10 @@ public class LobbyManager : MonoBehaviour
 
         if (menuAccountText != null)
         {
-            var s = FirebaseAuthService.CurrentSession;
+            var s = ServerAuthService.CurrentSession;
             menuAccountText.text = $"Tài khoản: {s.displayName} (@{s.username})";
         }
-        SetMenuStatus("Đã kết nối Firebase. Chọn tạo phòng mới hoặc tham gia phòng đang chờ.", new Color(0.55f, 0.9f, 0.65f));
+        SetMenuStatus($"Đã kết nối Dedicated Server ({GameServerConfig.GetShortServerHostLabel()}) • v{GameAutoUpdater.LastKnownGameVersion}", new Color(0.55f, 0.9f, 0.65f));
         RefreshActiveRoomsList();
     }
 
@@ -596,7 +808,7 @@ public class LobbyManager : MonoBehaviour
     {
         StopRoomPolling();
         P2PNetworkManager.Instance?.EndSession();
-        FirebaseAuthService.Logout();
+        ServerAuthService.Logout();
         if (authPasswordInput != null) authPasswordInput.text = string.Empty;
         if (authConfirmPasswordInput != null) authConfirmPasswordInput.text = string.Empty;
         ShowAuthPanel();
@@ -634,10 +846,10 @@ public class LobbyManager : MonoBehaviour
         GameUITheme.CreateStyledText(leftCard.transform, "KHỞI TẠO TRẬN ĐẤU", GameUITheme.DisplayFont, 28,
             GameUITheme.GoldHighlight, new Vector2(0f, 260f), new Vector2(540f, 42f), TextAnchor.MiddleCenter, FontStyle.Bold);
         GameUITheme.CreateGoldDivider(leftCard.transform, new Vector2(0f, 224f), 490f, 14f);
-        GameUITheme.CreateStyledText(leftCard.transform, "Quản lý phòng qua Firebase  •  Đấu trực tiếp P2P UDP", font, 15,
+        GameUITheme.CreateStyledText(leftCard.transform, "Kết nối tập trung Server - Client (WebSocket độ trễ thấp)", font, 15,
             GameUITheme.TeamBlueBright, new Vector2(0f, 192f), new Vector2(540f, 28f), TextAnchor.MiddleCenter, FontStyle.Bold);
 
-        btnCreateRoom = GameUITheme.CreateStyledButton(leftCard.transform, "BtnCreateRoom", "TẠO PHÒNG MỚI (HOST P2P)",
+        btnCreateRoom = GameUITheme.CreateStyledButton(leftCard.transform, "BtnCreateRoom", "TẠO PHÒNG MỚI (SERVER)",
             GameUITheme.ButtonStyle.GoldPrimary, new Vector2(0f, 108f), new Vector2(516f, 74f), 22);
         btnCreateRoom.onClick.AddListener(OnCreateRoomClicked);
 
@@ -670,7 +882,7 @@ public class LobbyManager : MonoBehaviour
         listHolder.transform.SetParent(rightCard.transform, false);
         roomListContainer = listHolder.transform;
 
-        roomListEmptyText = GameUITheme.CreateStyledText(rightCard.transform, "Đang tải danh sách phòng từ Firebase...", font, 19,
+        roomListEmptyText = GameUITheme.CreateStyledText(rightCard.transform, "Đang tải danh sách phòng từ Server...", font, 19,
             GameUITheme.TextSecondary, new Vector2(0f, -10f), new Vector2(640f, 70f), TextAnchor.MiddleCenter);
 
         var statusPill = GameUITheme.CreateSlicedPanel(parent, "MenuStatusPill", GameUITheme.PillBadge,
@@ -691,10 +903,10 @@ public class LobbyManager : MonoBehaviour
         if (roomListEmptyText != null)
         {
             roomListEmptyText.gameObject.SetActive(true);
-            roomListEmptyText.text = "Đang tải danh sách phòng từ Firebase...";
+            roomListEmptyText.text = "Đang tải danh sách phòng từ Dedicated Server...";
         }
 
-        StartCoroutine(FirebaseRoomService.ListActiveRoomsRoutine((ok, rooms, err) =>
+        StartCoroutine(ServerRoomService.ListActiveRoomsRoutine((ok, rooms, err) =>
         {
             ClearRoomListRows();
             if (!ok)
@@ -723,7 +935,7 @@ public class LobbyManager : MonoBehaviour
             int maxDisplay = Mathf.Min(6, rooms.Count);
             for (int i = 0; i < maxDisplay; i++)
             {
-                FirebaseRoomService.RoomSnapshot snap = rooms[i];
+                ServerRoomService.RoomSnapshot snap = rooms[i];
                 string rid = snap.state.roomId;
                 var row = GameUITheme.CreateSlicedPanel(roomListContainer, $"RoomRow_{rid}", GameUITheme.PanelSubcard,
                     new Vector2(0f, 166f - i * 84f), new Vector2(704f, 74f), Color.white);
@@ -767,7 +979,7 @@ public class LobbyManager : MonoBehaviour
 
         roomInfoText = GameUITheme.CreateStyledText(headerBar.transform, "PHÒNG CHỜ  •  ID: ------", GameUITheme.DisplayFont, 30,
             GameUITheme.GoldHighlight, new Vector2(0f, 14f), new Vector2(1020f, 42f), TextAnchor.MiddleCenter, FontStyle.Bold);
-        roomP2pStatusText = GameUITheme.CreateStyledText(headerBar.transform, "Firebase đồng bộ phòng • P2P UDP đang khởi tạo...", font, 16,
+        roomP2pStatusText = GameUITheme.CreateStyledText(headerBar.transform, "Dedicated Server WebSocket • Đang đồng bộ phòng...", font, 16,
             GameUITheme.EmeraldReady, new Vector2(0f, -22f), new Vector2(1020f, 28f), TextAnchor.MiddleCenter, FontStyle.Bold);
 
         var btnRoomSettings = GameUITheme.CreateStyledButton(headerBar.transform, "BtnRoomSettings", "CÀI ĐẶT",
@@ -888,17 +1100,8 @@ public class LobbyManager : MonoBehaviour
         glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         glg.constraintCount = 5;
 
-        string[] heroes = GetAvailableHeroes();
-        for (int i = 0; i < heroes.Length; i++)
-        {
-            string hero = heroes[i];
-            heroCards[hero] = CreateHeroCard(gridGo.transform, hero, font, true);
-        }
-
-        for (int i = heroes.Length + 1; i <= 5; i++)
-        {
-            CreateHeroCard(gridGo.transform, $"Sắp ra mắt", font, false);
-        }
+        heroGridTransform = gridGo.transform;
+        RebuildHeroSelectCards();
 
         // Đảm bảo khung đếm thời gian luôn nằm trên cùng về thứ tự vẽ
         timerPanel.transform.SetAsLastSibling();
@@ -980,12 +1183,34 @@ public class LobbyManager : MonoBehaviour
         return card;
     }
 
-    // ═════════════════════════ Xử lý Phòng Online (Firebase + P2P) ═════════════════════════
+    private void RebuildHeroSelectCards()
+    {
+        if (heroGridTransform == null) return;
+        for (int i = heroGridTransform.childCount - 1; i >= 0; i--)
+        {
+            Destroy(heroGridTransform.GetChild(i).gameObject);
+        }
+        heroCards.Clear();
+
+        Font font = cachedDefaultFont != null ? cachedDefaultFont : GameUITheme.BodyFont;
+        string[] heroes = GetAvailableHeroes();
+        for (int i = 0; i < heroes.Length; i++)
+        {
+            string hero = heroes[i];
+            heroCards[hero] = CreateHeroCard(heroGridTransform, hero, font, true);
+        }
+        for (int i = heroes.Length + 1; i <= 5; i++)
+        {
+            CreateHeroCard(heroGridTransform, "Sắp ra mắt", font, false);
+        }
+    }
+
+    // ═════════════════════════ Xử lý Phòng Online (Dedicated Server - Client) ═════════════════════════
 
     private void OnCreateRoomClicked()
     {
         if (roomRequestBusy) return;
-        if (!FirebaseAuthService.CurrentSession.isLoggedIn)
+        if (!ServerAuthService.CurrentSession.isLoggedIn)
         {
             ShowAuthPanel();
             return;
@@ -997,31 +1222,19 @@ public class LobbyManager : MonoBehaviour
     {
         roomRequestBusy = true;
         SetMenuButtonsInteractable(false);
-        SetMenuStatus("Đang khởi tạo socket P2P UDP (STUN) & tạo phòng trên Firebase...", new Color(0.6f, 0.88f, 1f));
+        SetMenuStatus($"Đang tạo phòng trên Dedicated Server ({GameServerConfig.GetShortServerHostLabel()})...", new Color(0.6f, 0.88f, 1f));
 
         string newRoomId = Random.Range(100000, 999999).ToString();
-        var session = FirebaseAuthService.CurrentSession;
+        var session = ServerAuthService.CurrentSession;
         localPlayerName = session.displayName;
         isRoomHost = true;
         localSlotIndex = 0;
 
-        P2PNetworkManager p2p = P2PNetworkManager.EnsureInstance();
-        p2p.BeginRoomSession(newRoomId, session.uid, isHost: true, localSlotIndex: 0);
-
-        // Chờ STUN tối đa 1.3s để có Public IP:Port thật cho NAT Hole Punching
-        float stunWait = 0f;
-        while (!p2p.Transport.IsStunCompleted && stunWait < 1.3f)
-        {
-            yield return null;
-            stunWait += Time.unscaledDeltaTime;
-        }
-
-        var localPeer = p2p.BuildLocalEndpointData(session.displayName, isLoaded: false);
         bool ok = false;
-        FirebaseRoomService.RoomSnapshot snap = null;
+        ServerRoomService.RoomSnapshot snap = null;
         string err = string.Empty;
 
-        yield return FirebaseRoomService.CreateRoomRoutine(newRoomId, session, localPeer, (success, s, error) =>
+        yield return ServerRoomService.CreateRoomRoutine(newRoomId, session, (success, s, error) =>
         {
             ok = success;
             snap = s;
@@ -1033,15 +1246,18 @@ public class LobbyManager : MonoBehaviour
 
         if (!ok || snap == null)
         {
-            p2p.EndSession();
             SetMenuStatus(err, new Color(1f, 0.42f, 0.38f));
             yield break;
         }
 
-        currentRoomId = newRoomId;
+        currentRoomId = snap.state.roomId;
         currentMatchSeed = snap.state.matchSeed;
         latestRoomSnapshot = snap;
         ApplySnapshotToLocalSlots(snap);
+
+        P2PNetworkManager net = P2PNetworkManager.EnsureInstance();
+        net.BeginRoomSession(currentRoomId, session.uid, isHost: true, localSlotIndex: localSlotIndex);
+        net.SyncFromRoomSnapshot(snap);
 
         menuPanel.SetActive(false);
         roomPanel.SetActive(true);
@@ -1053,13 +1269,13 @@ public class LobbyManager : MonoBehaviour
     private void OnJoinRoomClicked(string rawRoomId)
     {
         if (roomRequestBusy) return;
-        if (!FirebaseAuthService.CurrentSession.isLoggedIn)
+        if (!ServerAuthService.CurrentSession.isLoggedIn)
         {
             ShowAuthPanel();
             return;
         }
 
-        string cleanId = FirebaseRestClient.SanitizeKey(rawRoomId);
+        string cleanId = GameServerConfig.SanitizeKey(rawRoomId);
         if (string.IsNullOrEmpty(cleanId))
         {
             SetMenuStatus("Vui lòng nhập ID phòng hợp lệ!", new Color(1f, 0.45f, 0.4f));
@@ -1073,28 +1289,17 @@ public class LobbyManager : MonoBehaviour
     {
         roomRequestBusy = true;
         SetMenuButtonsInteractable(false);
-        SetMenuStatus($"Đang kiểm tra phòng #{roomId} trên Firebase & mở cổng P2P UDP...", new Color(0.6f, 0.88f, 1f));
+        SetMenuStatus($"Đang kết nối phòng #{roomId} trên Dedicated Server...", new Color(0.6f, 0.88f, 1f));
 
-        var session = FirebaseAuthService.CurrentSession;
+        var session = ServerAuthService.CurrentSession;
         localPlayerName = session.displayName;
 
-        P2PNetworkManager p2p = P2PNetworkManager.EnsureInstance();
-        p2p.BeginRoomSession(roomId, session.uid, isHost: false, localSlotIndex: -1);
-
-        float stunWait = 0f;
-        while (!p2p.Transport.IsStunCompleted && stunWait < 1.3f)
-        {
-            yield return null;
-            stunWait += Time.unscaledDeltaTime;
-        }
-
-        var localPeer = p2p.BuildLocalEndpointData(session.displayName, isLoaded: false);
         bool ok = false;
-        FirebaseRoomService.RoomSnapshot snap = null;
+        ServerRoomService.RoomSnapshot snap = null;
         int assignedSlot = -1;
         string err = string.Empty;
 
-        yield return FirebaseRoomService.JoinRoomRoutine(roomId, session, localPeer, (success, s, slotIdx, error) =>
+        yield return ServerRoomService.JoinRoomRoutine(roomId, session, (success, s, slotIdx, error) =>
         {
             ok = success;
             snap = s;
@@ -1107,7 +1312,6 @@ public class LobbyManager : MonoBehaviour
 
         if (!ok || snap == null || assignedSlot < 0)
         {
-            p2p.EndSession();
             SetMenuStatus(err, new Color(1f, 0.42f, 0.38f));
             yield break;
         }
@@ -1117,9 +1321,11 @@ public class LobbyManager : MonoBehaviour
         localSlotIndex = assignedSlot;
         currentMatchSeed = snap.state.matchSeed;
         latestRoomSnapshot = snap;
-        p2p.UpdateLocalSlotIndex(localSlotIndex);
-        p2p.SyncPeersFromRoomSnapshot(snap);
         ApplySnapshotToLocalSlots(snap);
+
+        P2PNetworkManager net = P2PNetworkManager.EnsureInstance();
+        net.BeginRoomSession(currentRoomId, session.uid, isHost: isRoomHost, localSlotIndex: localSlotIndex);
+        net.SyncFromRoomSnapshot(snap);
 
         menuPanel.SetActive(false);
         roomPanel.SetActive(true);
@@ -1131,15 +1337,14 @@ public class LobbyManager : MonoBehaviour
     private void OnLeaveRoomClicked()
     {
         string roomToLeave = currentRoomId;
-        string uid = FirebaseAuthService.CurrentSession.uid;
-        int slotToClear = localSlotIndex;
-        bool wasHost = isRoomHost;
+        string uid = ServerAuthService.CurrentSession.uid;
 
         StopRoomPolling();
         P2PNetworkManager.Instance?.EndSession();
         currentRoomId = string.Empty;
         isRoomHost = false;
         localSlotIndex = 0;
+        latestRoomSnapshot = null;
         InitSlots();
 
         roomPanel.SetActive(false);
@@ -1148,13 +1353,13 @@ public class LobbyManager : MonoBehaviour
         heroSelectionActive = false;
 
         if (!string.IsNullOrEmpty(roomToLeave))
-            StartCoroutine(FirebaseRoomService.LeaveRoomRoutine(roomToLeave, uid, slotToClear, wasHost));
+            StartCoroutine(ServerRoomService.LeaveRoomRoutine(roomToLeave, uid));
 
         RefreshActiveRoomsList();
     }
 
     /// <summary>
-    /// Tự động xóa phòng hiện tại trên Firebase khi trận đấu kết thúc.
+    /// Tự động xóa phòng hiện tại trên Dedicated Server khi trận đấu kết thúc.
     /// </summary>
     public void DeleteCurrentRoomAfterMatch(bool endP2pSession = true)
     {
@@ -1169,8 +1374,8 @@ public class LobbyManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(roomToDelete))
         {
-            Debug.Log($"[LobbyManager] Trận đấu kết thúc -> tự động xóa phòng #{roomToDelete} trên Firebase.");
-            StartCoroutine(FirebaseRoomService.DeleteRoomRoutine(roomToDelete));
+            Debug.Log($"[LobbyManager] Trận đấu kết thúc -> tự động xóa phòng #{roomToDelete} trên Server.");
+            StartCoroutine(ServerRoomService.DeleteRoomRoutine(roomToDelete));
         }
     }
 
@@ -1209,15 +1414,16 @@ public class LobbyManager : MonoBehaviour
 
         if (lobbyCamera != null) lobbyCamera.enabled = true;
         if (lobbyCanvas != null) lobbyCanvas.gameObject.SetActive(true);
+        if (patcherPanel != null) patcherPanel.SetActive(false);
         if (loadingPanel != null) loadingPanel.SetActive(false);
         if (roomPanel != null) roomPanel.SetActive(false);
         if (heroSelectPanel != null) heroSelectPanel.SetActive(false);
         settingsOverlay?.Hide();
 
-        if ((FirebaseAuthService.CurrentSession != null && FirebaseAuthService.CurrentSession.isLoggedIn)
-            || FirebaseAuthService.TryRestoreSavedSessionImmediate())
+        if ((ServerAuthService.CurrentSession != null && ServerAuthService.CurrentSession.isLoggedIn)
+            || ServerAuthService.TryRestoreSavedSessionImmediate())
         {
-            OnAuthSucceeded(FirebaseAuthService.CurrentSession.displayName);
+            OnAuthSucceeded(ServerAuthService.CurrentSession.displayName);
             SetMenuStatus("Trận đấu đã kết thúc và phòng đã được tự động xóa.", new Color(0.55f, 0.92f, 0.70f));
         }
         else
@@ -1236,13 +1442,13 @@ public class LobbyManager : MonoBehaviour
     private void StartRoomPolling()
     {
         StopRoomPolling();
-        firebaseRoomSyncActive = true;
+        serverRoomSyncActive = true;
         roomPollCoroutine = StartCoroutine(RoomPollingLoop());
     }
 
     private void StopRoomPolling()
     {
-        firebaseRoomSyncActive = false;
+        serverRoomSyncActive = false;
         if (roomPollCoroutine != null)
         {
             StopCoroutine(roomPollCoroutine);
@@ -1250,27 +1456,85 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
+    private void HandleServerRoomSnapshotPushed(ServerRoomService.RoomSnapshot snap)
+    {
+        if (snap?.state == null || string.IsNullOrEmpty(currentRoomId))
+            return;
+        if (!string.Equals(snap.state.roomId, currentRoomId, System.StringComparison.OrdinalIgnoreCase))
+            return;
+
+        ProcessIncomingRoomSnapshot(snap);
+    }
+
+    private void ProcessIncomingRoomSnapshot(ServerRoomService.RoomSnapshot snap)
+    {
+        if (snap?.state == null) return;
+
+        if (string.Equals(snap.state.status, "closed", System.StringComparison.OrdinalIgnoreCase))
+        {
+            if (!isRoomHost && !isLoadingMatch)
+            {
+                SetMenuStatus("Chủ phòng đã đóng phòng!", new Color(1f, 0.55f, 0.35f));
+                OnLeaveRoomClicked();
+            }
+            return;
+        }
+
+        latestRoomSnapshot = snap;
+        P2PNetworkManager.Instance?.SyncFromRoomSnapshot(snap);
+        ApplySnapshotToLocalSlots(snap);
+
+        if (isLoadingMatch)
+            return;
+
+        string st = snap.state.status;
+        if (string.Equals(st, "hero_select", System.StringComparison.OrdinalIgnoreCase) && !heroSelectionActive)
+        {
+            EnterHeroSelectUIState(isInitiator: false);
+        }
+        else if (string.Equals(st, "loading", System.StringComparison.OrdinalIgnoreCase)
+                 || string.Equals(st, "in_match", System.StringComparison.OrdinalIgnoreCase))
+        {
+            currentMatchSeed = snap.state.matchSeed;
+            currentLoadingStartUtcMs = snap.state.loadingStartUtcMs > 0 ? snap.state.loadingStartUtcMs : GameServerConfig.UtcNowMs();
+            heroSelectionActive = false;
+            BeginMatchLoad();
+            return;
+        }
+
+        if (heroSelectionActive)
+        {
+            RefreshHeroSelectUI();
+            if (isRoomHost)
+                TryCompleteHeroSelection();
+        }
+        else if (roomPanel != null && roomPanel.activeSelf)
+        {
+            RefreshRoomUI();
+        }
+    }
+
     private IEnumerator RoomPollingLoop()
     {
-        while (firebaseRoomSyncActive && !string.IsNullOrEmpty(currentRoomId) && !isLoadingMatch)
+        // WebSocket đẩy snapshot tức thì; vòng lặp này chỉ đóng vai trò kiểm tra dự phòng mỗi 2.5-3s
+        while (serverRoomSyncActive && !string.IsNullOrEmpty(currentRoomId) && !isLoadingMatch)
         {
             float wait = heroSelectionActive ? HeroPollIntervalSeconds : RoomPollIntervalSeconds;
             yield return new WaitForSecondsRealtime(wait);
-            if (!firebaseRoomSyncActive || isLoadingMatch) break;
+            if (!serverRoomSyncActive || isLoadingMatch) break;
 
             bool ok = false;
-            FirebaseRoomService.RoomSnapshot snap = null;
-            yield return FirebaseRoomService.FetchRoomRoutine(currentRoomId, (success, s, _) =>
+            ServerRoomService.RoomSnapshot snap = null;
+            yield return ServerRoomService.FetchRoomRoutine(currentRoomId, (success, s, _) =>
             {
                 ok = success;
                 snap = s;
             });
 
-            if (!firebaseRoomSyncActive || isLoadingMatch) break;
+            if (!serverRoomSyncActive || isLoadingMatch) break;
 
             if (!ok || snap == null || snap.state == null)
             {
-                // Phòng bị chủ phòng đóng
                 if (!isRoomHost)
                 {
                     SetMenuStatus("Chủ phòng đã đóng phòng!", new Color(1f, 0.55f, 0.35f));
@@ -1280,53 +1544,23 @@ public class LobbyManager : MonoBehaviour
                 continue;
             }
 
-            latestRoomSnapshot = snap;
-            P2PNetworkManager.Instance?.SyncPeersFromRoomSnapshot(snap);
-            ApplySnapshotToLocalSlots(snap);
-
-            // Chuyển pha tự động theo trạng thái phòng từ Firebase
-            string st = snap.state.status;
-            if (string.Equals(st, "hero_select", System.StringComparison.OrdinalIgnoreCase) && !heroSelectionActive && !isLoadingMatch)
-            {
-                EnterHeroSelectUIState(isInitiator: false);
-            }
-            else if ((string.Equals(st, "loading", System.StringComparison.OrdinalIgnoreCase)
-                      || string.Equals(st, "in_match", System.StringComparison.OrdinalIgnoreCase))
-                     && !isLoadingMatch)
-            {
-                currentMatchSeed = snap.state.matchSeed;
-                currentLoadingStartUtcMs = snap.state.loadingStartUtcMs > 0 ? snap.state.loadingStartUtcMs : FirebaseRestClient.UtcNowMs();
-                heroSelectionActive = false;
-                BeginMatchLoad();
-                yield break;
-            }
-
-            if (heroSelectionActive)
-            {
-                RefreshHeroSelectUI();
-                if (isRoomHost)
-                    TryCompleteHeroSelection();
-            }
-            else if (roomPanel != null && roomPanel.activeSelf)
-            {
-                RefreshRoomUI();
-            }
+            ProcessIncomingRoomSnapshot(snap);
         }
     }
 
-    private void ApplySnapshotToLocalSlots(FirebaseRoomService.RoomSnapshot snap)
+    private void ApplySnapshotToLocalSlots(ServerRoomService.RoomSnapshot snap)
     {
         if (snap?.state == null) return;
-        FirebaseRoomService.EnsureSlotArrays(snap.state);
+        ServerRoomService.EnsureSlotArrays(snap.state);
 
-        string myUid = FirebaseAuthService.CurrentSession.uid;
+        string myUid = ServerAuthService.CurrentSession.uid;
         for (int i = 0; i < 5; i++)
         {
             CopyRemoteToLocalSlot(snap.state.blueSlots[i], blueSlots[i], 1);
             CopyRemoteToLocalSlot(snap.state.redSlots[i], redSlots[i], 2);
         }
 
-        int foundLocal = FirebaseRoomService.FindSlotIndexByUid(snap.state, myUid);
+        int foundLocal = ServerRoomService.FindSlotIndexByUid(snap.state, myUid);
         if (foundLocal >= 0)
         {
             localSlotIndex = foundLocal;
@@ -1335,7 +1569,7 @@ public class LobbyManager : MonoBehaviour
         isRoomHost = snap.state.hostUid == myUid;
     }
 
-    private static void CopyRemoteToLocalSlot(FirebaseRoomService.RemoteSlotData src, SlotData dst, int teamId)
+    private static void CopyRemoteToLocalSlot(ServerRoomService.RemoteSlotData src, SlotData dst, int teamId)
     {
         if (src == null || dst == null) return;
         dst.isOccupied = src.isOccupied;
@@ -1349,21 +1583,21 @@ public class LobbyManager : MonoBehaviour
         if (dst.hp <= 0) dst.hp = dst.maxHp;
     }
 
-    private FirebaseRoomService.RoomStateData BuildRoomStateFromLocalSlots(string statusOverride = null)
+    private ServerRoomService.RoomStateData BuildRoomStateFromLocalSlots(string statusOverride = null)
     {
-        var state = new FirebaseRoomService.RoomStateData
+        var state = new ServerRoomService.RoomStateData
         {
             roomId = currentRoomId,
-            hostUid = latestRoomSnapshot?.state?.hostUid ?? FirebaseAuthService.CurrentSession.uid,
+            hostUid = latestRoomSnapshot?.state?.hostUid ?? ServerAuthService.CurrentSession.uid,
             hostName = latestRoomSnapshot?.state?.hostName ?? localPlayerName,
             status = statusOverride ?? (latestRoomSnapshot?.state?.status ?? "waiting"),
-            createdAt = latestRoomSnapshot?.state?.createdAt ?? FirebaseRestClient.UtcNowMs(),
-            updatedAt = FirebaseRestClient.UtcNowMs(),
+            createdAt = latestRoomSnapshot?.state?.createdAt ?? GameServerConfig.UtcNowMs(),
+            updatedAt = GameServerConfig.UtcNowMs(),
             loadingStartUtcMs = currentLoadingStartUtcMs,
             matchStarted = latestRoomSnapshot?.state?.matchStarted ?? false,
             matchSeed = currentMatchSeed != 0 ? currentMatchSeed : Random.Range(1000, int.MaxValue),
-            blueSlots = new FirebaseRoomService.RemoteSlotData[5],
-            redSlots = new FirebaseRoomService.RemoteSlotData[5]
+            blueSlots = new ServerRoomService.RemoteSlotData[5],
+            redSlots = new ServerRoomService.RemoteSlotData[5]
         };
 
         for (int i = 0; i < 5; i++)
@@ -1374,9 +1608,9 @@ public class LobbyManager : MonoBehaviour
         return state;
     }
 
-    private static FirebaseRoomService.RemoteSlotData ToRemoteSlot(SlotData s, int teamId)
+    private static ServerRoomService.RemoteSlotData ToRemoteSlot(SlotData s, int teamId)
     {
-        return new FirebaseRoomService.RemoteSlotData
+        return new ServerRoomService.RemoteSlotData
         {
             isOccupied = s != null && s.isOccupied,
             isBot = s != null && s.isBot,
@@ -1395,8 +1629,6 @@ public class LobbyManager : MonoBehaviour
         SlotData oldSlot = LocalHumanSlot;
         if (targetSlot == null || targetSlot.isOccupied || oldSlot == null || newIdx == localSlotIndex)
             return;
-
-        int oldIdx = localSlotIndex;
 
         targetSlot.isOccupied = true;
         targetSlot.isBot = false;
@@ -1419,18 +1651,7 @@ public class LobbyManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(currentRoomId))
         {
-            StartCoroutine(SyncMovedSlotRoutine(oldIdx, oldSlot, newIdx, targetSlot));
-        }
-    }
-
-    private IEnumerator SyncMovedSlotRoutine(int oldIdx, SlotData oldSlot, int newIdx, SlotData newSlot)
-    {
-        yield return FirebaseRoomService.UpdateSingleSlotRoutine(currentRoomId, oldIdx, ToRemoteSlot(oldSlot, oldSlot.teamId));
-        yield return FirebaseRoomService.UpdateSingleSlotRoutine(currentRoomId, newIdx, ToRemoteSlot(newSlot, newSlot.teamId));
-        if (P2PNetworkManager.Instance != null)
-        {
-            var peer = P2PNetworkManager.Instance.BuildLocalEndpointData(localPlayerName, isLoaded: false);
-            yield return FirebaseRoomService.PublishPeerEndpointRoutine(currentRoomId, peer);
+            StartCoroutine(ServerRoomService.MoveSlotRoutine(currentRoomId, ServerAuthService.CurrentSession.uid, newIdx));
         }
     }
 
@@ -1473,7 +1694,7 @@ public class LobbyManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(currentRoomId))
         {
-            StartCoroutine(FirebaseRoomService.UpdateSingleSlotRoutine(currentRoomId, flatIdx, ToRemoteSlot(slot, teamId)));
+            StartCoroutine(ServerRoomService.UpdateSingleSlotRoutine(currentRoomId, flatIdx, ToRemoteSlot(slot, teamId)));
         }
     }
 
@@ -1499,16 +1720,19 @@ public class LobbyManager : MonoBehaviour
 
         if (roomP2pStatusText != null)
         {
-            var p2p = P2PNetworkManager.Instance;
-            int remoteHumans = Mathf.Max(0, CountHumans() - 1);
-            int connected = p2p != null ? p2p.ConnectedPeerCount : 0;
-            roomP2pStatusText.text = remoteHumans > 0
-                ? $"Firebase đang đồng bộ phòng  •  P2P trực tiếp: {connected}/{remoteHumans} peer đã thông luồng"
-                : "Firebase đã tạo phòng  •  Sẵn sàng nhận người chơi online hoặc thêm Máy";
+            var net = P2PNetworkManager.Instance;
+            int totalHumans = CountHumans();
+            bool wsOk = net != null && net.IsConnectedToServer;
+            string pingStr = (net != null && net.ServerRttMs > 0) ? $"{net.ServerRttMs}ms" : "<1ms";
+            int connectedTotal = net != null ? net.ConnectedClientTotal : 0;
+            roomP2pStatusText.text = wsOk
+                ? $"Dedicated Server ({GameServerConfig.GetShortServerHostLabel()})  •  Ping: {pingStr}  •  Online: {connectedTotal}/{Mathf.Max(1, totalHumans)}"
+                : $"Đang kết nối WebSocket tới Server ({GameServerConfig.GetShortServerHostLabel()})...";
+            roomP2pStatusText.color = wsOk ? GameUITheme.EmeraldReady : GameUITheme.AmberWarning;
         }
 
-        string hostUid = latestRoomSnapshot?.state?.hostUid ?? FirebaseAuthService.CurrentSession.uid;
-        string myUid = FirebaseAuthService.CurrentSession.uid;
+        string hostUid = latestRoomSnapshot?.state?.hostUid ?? ServerAuthService.CurrentSession.uid;
+        string myUid = ServerAuthService.CurrentSession.uid;
 
         for (int i = 0; i < 5; i++)
         {
@@ -1621,7 +1845,7 @@ public class LobbyManager : MonoBehaviour
             if (!string.IsNullOrEmpty(currentRoomId))
             {
                 var updatedState = BuildRoomStateFromLocalSlots("hero_select");
-                StartCoroutine(FirebaseRoomService.PublishRoomStateRoutine(updatedState));
+                StartCoroutine(ServerRoomService.PublishRoomStateRoutine(updatedState));
             }
         }
 
@@ -1676,7 +1900,7 @@ public class LobbyManager : MonoBehaviour
         RefreshRoomUI();
 
         if (!string.IsNullOrEmpty(currentRoomId))
-            StartCoroutine(FirebaseRoomService.UpdateSingleSlotRoutine(currentRoomId, localSlotIndex, ToRemoteSlot(slot, slot.teamId)));
+            StartCoroutine(ServerRoomService.UpdateSingleSlotRoutine(currentRoomId, localSlotIndex, ToRemoteSlot(slot, slot.teamId)));
     }
 
     private void LockLocalSelection()
@@ -1690,7 +1914,7 @@ public class LobbyManager : MonoBehaviour
         RefreshRoomUI();
 
         if (!string.IsNullOrEmpty(currentRoomId))
-            StartCoroutine(FirebaseRoomService.UpdateSingleSlotRoutine(currentRoomId, localSlotIndex, ToRemoteSlot(slot, slot.teamId)));
+            StartCoroutine(ServerRoomService.UpdateSingleSlotRoutine(currentRoomId, localSlotIndex, ToRemoteSlot(slot, slot.teamId)));
 
         if (isRoomHost)
             TryCompleteHeroSelection();
@@ -1705,7 +1929,7 @@ public class LobbyManager : MonoBehaviour
                 localSlot.selectedHero = PickRandomAvailableHero();
             localSlot.isLocked = !string.IsNullOrEmpty(localSlot.selectedHero);
             if (!string.IsNullOrEmpty(currentRoomId))
-                StartCoroutine(FirebaseRoomService.UpdateSingleSlotRoutine(currentRoomId, localSlotIndex, ToRemoteSlot(localSlot, localSlot.teamId)));
+                StartCoroutine(ServerRoomService.UpdateSingleSlotRoutine(currentRoomId, localSlotIndex, ToRemoteSlot(localSlot, localSlot.teamId)));
         }
 
         if (isRoomHost)
@@ -1744,7 +1968,7 @@ public class LobbyManager : MonoBehaviour
         }
 
         heroSelectionActive = false;
-        currentLoadingStartUtcMs = FirebaseRestClient.UtcNowMs();
+        currentLoadingStartUtcMs = GameServerConfig.UtcNowMs();
         if (currentMatchSeed == 0) currentMatchSeed = Random.Range(1000, int.MaxValue);
 
         if (!string.IsNullOrEmpty(currentRoomId))
@@ -1753,7 +1977,7 @@ public class LobbyManager : MonoBehaviour
             loadingState.loadingStartUtcMs = currentLoadingStartUtcMs;
             loadingState.matchSeed = currentMatchSeed;
             loadingState.matchStarted = false;
-            StartCoroutine(FirebaseRoomService.PublishRoomStateRoutine(loadingState));
+            StartCoroutine(ServerRoomService.PublishRoomStateRoutine(loadingState));
         }
 
         RefreshRoomUI();
@@ -1984,10 +2208,11 @@ public class LobbyManager : MonoBehaviour
         matchLoadStartTime = Time.realtimeSinceStartup;
         sceneLoadDurationSeconds = 0f;
         if (currentLoadingStartUtcMs <= 0)
-            currentLoadingStartUtcMs = FirebaseRestClient.UtcNowMs();
+            currentLoadingStartUtcMs = GameServerConfig.UtcNowMs();
 
         MatchManager.SetMatchLoading(true);
         settingsOverlay?.Hide();
+        if (patcherPanel != null) patcherPanel.SetActive(false);
         authPanel.SetActive(false);
         menuPanel.SetActive(false);
         roomPanel.SetActive(false);
@@ -2164,10 +2389,20 @@ public class LobbyManager : MonoBehaviour
             }
             placedNakroth.gameObject.SetActive(false);
         }
+        foreach (var placedMundo in FindObjectsByType<DrMundoBattleController>())
+        {
+            if (!hasFallbackAnchor)
+            {
+                fallbackAnchor = placedMundo.transform.position;
+                hasFallbackAnchor = true;
+            }
+            placedMundo.gameObject.SetActive(false);
+        }
 
         // Thu thập toàn bộ slot đang có người chơi (local + remote human) và bot (0..9)
         var spawnEntries = new List<SpawnEntry>(10);
         int localIdx = localSlotIndex >= 0 && localSlotIndex < 10 ? localSlotIndex : 0;
+        P2PNetworkManager.Instance?.UpdateLocalSlotIndex(localIdx);
         SlotData localSlotData = GetSlotByIndex(localIdx);
         if (localSlotData != null && localSlotData.isOccupied && !localSlotData.isBot)
         {
@@ -2210,14 +2445,18 @@ public class LobbyManager : MonoBehaviour
             }
         }
 
-        // Tìm tọa độ spawn ngẫu nhiên cách đúng 100m một cờ ngẫu nhiên (không kẹt, không dưới nước)
+        // Tính trước tọa độ spawn theo đúng thứ tự slot chuẩn 0..9 từ cùng matchSeed
+        // để Host và mọi Client luôn tạo ra bộ vị trí spawn giống hệt nhau (không bị tráo vị trí giữa các máy).
         List<Vector3> bannerPositions = SpawnPointFinder.CollectBannerPositions();
         var usedSpawns = new List<Vector3>(spawnEntries.Count);
         var spawnPosBySlot = new Dictionary<int, Vector3>(spawnEntries.Count);
         var deterministicRng = currentMatchSeed != 0 ? new System.Random(currentMatchSeed) : new System.Random();
 
-        Vector3 NextValidBannerOffsetSpawn(int slotIdx)
+        for (int slotIdx = 0; slotIdx < 10; slotIdx++)
         {
+            SlotData s = GetSlotByIndex(slotIdx);
+            if (s == null || !s.isOccupied) continue;
+
             if (SpawnPointFinder.TryFindRandomSpawnAroundBanner(
                 bannerPositions,
                 usedSpawns,
@@ -2231,13 +2470,22 @@ public class LobbyManager : MonoBehaviour
             {
                 usedSpawns.Add(validGround);
                 spawnPosBySlot[slotIdx] = validGround;
-                return validGround;
             }
+            else
+            {
+                Vector3 fb = hasFallbackAnchor ? fallbackAnchor : Vector3.zero;
+                usedSpawns.Add(fb);
+                spawnPosBySlot[slotIdx] = fb;
+                Debug.LogWarning($"[LobbyManager] Không tìm được điểm cách 100m quanh cờ cho slot {slotIdx}, dùng điểm dự phòng {fb}.");
+            }
+        }
 
+        Vector3 NextValidBannerOffsetSpawn(int slotIdx)
+        {
+            if (spawnPosBySlot.TryGetValue(slotIdx, out Vector3 precomputed))
+                return precomputed;
             Vector3 fb = hasFallbackAnchor ? fallbackAnchor : Vector3.zero;
-            usedSpawns.Add(fb);
             spawnPosBySlot[slotIdx] = fb;
-            Debug.LogWarning($"[LobbyManager] Không tìm được điểm cách 100m quanh cờ cho slot {slotIdx}, dùng điểm dự phòng {fb}.");
             return fb;
         }
 
@@ -2493,24 +2741,24 @@ public class LobbyManager : MonoBehaviour
         Dictionary<int, GameObject> spawnedBySlot)
     {
         int totalHumans = CountHumans();
-        var p2p = P2PNetworkManager.Instance;
-        string myUid = FirebaseAuthService.CurrentSession.uid;
+        var net = P2PNetworkManager.Instance;
+        string myUid = ServerAuthService.CurrentSession.uid;
 
-        if (p2p != null && p2p.IsOnlineRoomSession)
+        if (net != null && net.IsOnlineRoomSession)
         {
-            p2p.BroadcastLocalLoadedReady();
+            net.BroadcastLocalLoadedReady();
         }
 
         if (!string.IsNullOrEmpty(currentRoomId) && !string.IsNullOrEmpty(myUid))
         {
-            yield return FirebaseRoomService.MarkPeerLoadedRoutine(currentRoomId, myUid);
+            yield return ServerRoomService.MarkPeerLoadedRoutine(currentRoomId, myUid);
         }
 
         // Phòng chỉ có 1 người chơi thật (còn lại là máy) -> vào trận ngay không phải chờ ai khác
         if (totalHumans <= 1 || string.IsNullOrEmpty(currentRoomId))
         {
             if (isRoomHost && !string.IsNullOrEmpty(currentRoomId))
-                yield return FirebaseRoomService.MarkMatchStartedRoutine(currentRoomId);
+                yield return ServerRoomService.MarkMatchStartedRoutine(currentRoomId);
             yield break;
         }
 
@@ -2520,7 +2768,7 @@ public class LobbyManager : MonoBehaviour
         while (true)
         {
             double elapsedSinceLoadStart = currentLoadingStartUtcMs > 0
-                ? (FirebaseRestClient.UtcNowMs() - currentLoadingStartUtcMs) * 0.001
+                ? (GameServerConfig.UtcNowMs() - currentLoadingStartUtcMs) * 0.001
                 : (Time.realtimeSinceStartup - matchLoadStartTime);
             // Dự phòng nếu đồng hồ máy chênh lệch mạnh
             if (elapsedSinceLoadStart < 0 || elapsedSinceLoadStart > 300)
@@ -2528,24 +2776,26 @@ public class LobbyManager : MonoBehaviour
 
             float remaining = Mathf.Max(0f, MaxLoadingWaitSeconds - (float)elapsedSinceLoadStart);
 
-            int loadedHumans = CountLoadedHumansCombined(latestRoomSnapshot, p2p, myUid);
-            int p2pConnected = p2p != null ? p2p.ConnectedPeerCount : 0;
+            int loadedHumans = CountLoadedHumansCombined(latestRoomSnapshot, net, myUid);
+            string pingLabel = (net != null && net.IsConnectedToServer)
+                ? (net.ServerRttMs > 0 ? $"Ping {net.ServerRttMs}ms" : "Server OK")
+                : "Đang nối Server...";
 
             SetLoadingProgress(
                 0.97f,
-                $"Đã tải xong! Đang chờ người chơi khác ({loadedHumans}/{totalHumans}) • Tự vào sau {Mathf.CeilToInt(remaining)}s • P2P: {p2pConnected}");
+                $"Đã tải xong! Đang chờ người chơi khác ({loadedHumans}/{totalHumans}) • Tự vào sau {Mathf.CeilToInt(remaining)}s • {pingLabel}");
 
             bool allLoaded = loadedHumans >= totalHumans;
             bool timedOut = remaining <= 0f;
             bool matchAlreadyStarted = (latestRoomSnapshot?.state?.matchStarted ?? false)
-                || (p2p != null && p2p.HasReceivedMatchStartPacket);
+                || (net != null && net.HasReceivedMatchStartPacket);
 
             if (allLoaded || timedOut || matchAlreadyStarted)
             {
                 if (isRoomHost)
                 {
-                    p2p?.BroadcastMatchStartSpawns(spawnPosBySlot);
-                    yield return FirebaseRoomService.MarkMatchStartedRoutine(currentRoomId);
+                    net?.BroadcastMatchStartSpawns(spawnPosBySlot);
+                    yield return ServerRoomService.MarkMatchStartedRoutine(currentRoomId);
                 }
                 break;
             }
@@ -2553,15 +2803,15 @@ public class LobbyManager : MonoBehaviour
             if (Time.realtimeSinceStartup >= nextPollTime)
             {
                 nextPollTime = Time.realtimeSinceStartup + LoadingPollIntervalSeconds;
-                yield return FirebaseRoomService.FetchRoomRoutine(currentRoomId, (ok, snap, _) =>
+                yield return ServerRoomService.FetchRoomRoutine(currentRoomId, (ok, snap, _) =>
                 {
                     if (ok && snap != null)
                     {
                         latestRoomSnapshot = snap;
-                        p2p?.SyncPeersFromRoomSnapshot(snap);
+                        net?.SyncFromRoomSnapshot(snap);
                     }
                 });
-                p2p?.BroadcastLocalLoadedReady();
+                net?.BroadcastLocalLoadedReady();
             }
             else
             {
@@ -2570,7 +2820,7 @@ public class LobbyManager : MonoBehaviour
         }
     }
 
-    private int CountLoadedHumansCombined(FirebaseRoomService.RoomSnapshot snap, P2PNetworkManager p2p, string localUid)
+    private int CountLoadedHumansCombined(ServerRoomService.RoomSnapshot snap, P2PNetworkManager net, string localUid)
     {
         int loaded = 0;
         foreach (var slot in AllSlots())
@@ -2578,8 +2828,8 @@ public class LobbyManager : MonoBehaviour
             if (!slot.isOccupied || slot.isBot) continue;
             string uid = slot.uid;
             bool ready = uid == localUid
-                || (p2p != null && p2p.IsPeerReportedLoadedViaP2P(uid))
-                || (snap != null && snap.readyPeers.TryGetValue(uid, out bool fbReady) && fbReady)
+                || (net != null && net.IsPeerReportedLoadedViaServer(uid))
+                || (snap != null && snap.readyPeers.TryGetValue(uid, out bool srvReady) && srvReady)
                 || (snap != null && snap.peers.TryGetValue(uid, out var peer) && peer != null && peer.isLoaded);
             if (ready) loaded++;
         }
@@ -2809,6 +3059,28 @@ public class LobbyManager : MonoBehaviour
             nakrothCtrl.enabled = true;
             nakrothCtrl.ConfigureForMatch(playerEntity, worldCam, isLocalPlayer, isRemoteControlled);
         }
+        else if (heroName == "Dr.Mundo")
+        {
+            var hsinMovement = character.GetComponent<HsinMovement>();
+            if (hsinMovement != null) hsinMovement.enabled = false;
+
+            var genericMovement = character.GetComponent<PlayerMovementController>();
+            if (genericMovement != null) genericMovement.enabled = false;
+
+            characterController.height = 2.0f;
+            characterController.radius = 0.45f;
+            characterController.center = new Vector3(0f, 1.0f, 0f);
+
+            playerEntity.Configure(data.playerName, data.teamId, isLocalPlayer, startingHealth);
+
+            if (isLocalPlayer && character.GetComponent<SkillAimController>() == null)
+                character.AddComponent<SkillAimController>();
+
+            var mundoCtrl = character.GetComponent<DrMundoBattleController>();
+            if (mundoCtrl == null) mundoCtrl = character.AddComponent<DrMundoBattleController>();
+            mundoCtrl.enabled = true;
+            mundoCtrl.ConfigureForMatch(playerEntity, worldCam, isLocalPlayer, isRemoteControlled);
+        }
         else
         {
             var hsinMovement = character.GetComponent<HsinMovement>();
@@ -2863,6 +3135,8 @@ public class LobbyManager : MonoBehaviour
 #if UNITY_EDITOR
         if (prefab == null && heroName == "Nakroth")
             prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(ChampionCatalog.NakrothPrefabAssetPath);
+        if (prefab == null && heroName == "Dr.Mundo")
+            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(ChampionCatalog.DrMundoPrefabAssetPath);
         if (prefab == null)
             prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Champions/{heroName}/{heroName}.prefab");
         if (prefab == null)

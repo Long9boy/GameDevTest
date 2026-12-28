@@ -34,6 +34,7 @@ namespace Game.Networking
             public string playerName = string.Empty;
             public int slotIndex = -1; // 0..4 Blue, 5..9 Red
             public string localIp = string.Empty;
+            public string extraLocalIps = string.Empty;
             public int localPort;
             public string publicIp = string.Empty;
             public int publicPort;

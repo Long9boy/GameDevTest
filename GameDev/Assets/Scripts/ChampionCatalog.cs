@@ -24,6 +24,11 @@ public class ChampionCatalog : ScriptableObject
     public const string NakrothIconAssetPath = "Assets/Champions/Nakroth/Portraits/icon.png";
     public const string NakrothConfigJsonAssetPath = "Assets/Champions/Nakroth/Data/Nakroth-config.json";
     public const string NakrothDamageJsonAssetPath = "Assets/Champions/Nakroth/Data/Nakroth-damage.json";
+    public const string DrMundoPrefabAssetPath = "Assets/Champions/Dr.Mundo/Dr.Mundo.prefab";
+    public const string DrMundoSplashArtAssetPath = "Assets/Champions/Dr.Mundo/Portraits/Splash art.png";
+    public const string DrMundoIconAssetPath = "Assets/Champions/Dr.Mundo/Portraits/icon.png";
+    public const string DrMundoConfigJsonAssetPath = "Assets/Champions/Dr.Mundo/Data/Dr.Mundo-config.json";
+    public const string DrMundoDamageJsonAssetPath = "Assets/Champions/Dr.Mundo/Data/Dr.Mundo-damage.json";
 
     [Serializable]
     public class Entry
@@ -350,13 +355,28 @@ public class ChampionCatalog : ScriptableObject
         nakrothEntry.configJson = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(NakrothConfigJsonAssetPath);
         nakrothEntry.damageJson = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(NakrothDamageJsonAssetPath);
 
+        Entry mundoEntry = catalog.FindEntry("Dr.Mundo");
+        if (mundoEntry == null)
+        {
+            mundoEntry = new Entry { heroId = "Dr.Mundo" };
+            catalog.entries.Add(mundoEntry);
+        }
+
+        mundoEntry.prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(DrMundoPrefabAssetPath);
+        ConfigurePortraitTextureImporter(DrMundoSplashArtAssetPath);
+        ConfigurePortraitTextureImporter(DrMundoIconAssetPath);
+        mundoEntry.splashArt = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(DrMundoSplashArtAssetPath);
+        mundoEntry.icon = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(DrMundoIconAssetPath);
+        mundoEntry.configJson = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(DrMundoConfigJsonAssetPath);
+        mundoEntry.damageJson = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(DrMundoDamageJsonAssetPath);
+
         catalog.sharedHitVfxPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Champions/Hsin/VFX/Hit.prefab");
         catalog.spawnDropVfxPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Eric VFX Studio/Free Game VFX/Prefab/FX_LootDrop_Blue.prefab");
 
         UnityEditor.EditorUtility.SetDirty(catalog);
         UnityEditor.AssetDatabase.SaveAssets();
         cached = catalog;
-        Debug.Log($"[ChampionCatalog] Đã đồng bộ '{AssetPath}' (Hsin={(hsinEntry.prefab != null)}, Nakroth={(nakrothEntry.prefab != null)}, NakrothSplash={(nakrothEntry.splashArt != null)}, NakrothIcon={(nakrothEntry.icon != null)}, HitVfx={(catalog.sharedHitVfxPrefab != null)}, SpawnDropVfx={(catalog.spawnDropVfxPrefab != null)}).");
+        Debug.Log($"[ChampionCatalog] Đã đồng bộ '{AssetPath}' (Hsin={(hsinEntry.prefab != null)}, Nakroth={(nakrothEntry.prefab != null)}, Dr.Mundo={(mundoEntry.prefab != null)}, HitVfx={(catalog.sharedHitVfxPrefab != null)}, SpawnDropVfx={(catalog.spawnDropVfxPrefab != null)}).");
         return catalog;
     }
 

@@ -50,6 +50,12 @@ namespace Game.Entity.Player
 
         private void Update()
         {
+            if (entity != null && entity.IsRemoteNetworkPlayer)
+            {
+                movementConsumedPush = false;
+                return;
+            }
+
             if (!movementConsumedPush && characterController != null && characterController.enabled)
             {
                 Vector3 displacement = ConsumePushDisplacement(Time.deltaTime);

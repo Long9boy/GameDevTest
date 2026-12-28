@@ -6,7 +6,11 @@ namespace Game.Networking
     /// <summary>
     /// Nội suy vị trí, góc quay và đồng bộ Animator cho nhân vật người chơi từ xa (hoặc bot do Host mô phỏng)
     /// khi nhận gói tin EntityState / CombatEvent trực tiếp qua P2P UDP.
+    /// Chạy ở order -90 (sau P2PNetworkManager -120 và HsinMovement/NakrothBattleController -100,
+    /// trước FootIK / AoVShowBattleModelDriver / Camera) để mọi hệ thống đọc đúng vị trí mới nhất trong cùng frame
+    /// và bảo vệ transform khỏi root-curve drift của Animator trong LateUpdate.
     /// </summary>
+    [DefaultExecutionOrder(-90)]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PlayerEntity))]
     public sealed class P2PRemotePlayerProxy : MonoBehaviour
@@ -34,23 +38,44 @@ namespace Game.Networking
         private bool targetGrounded = true;
         private bool targetSwimming;
         private bool targetDashing;
+        private bool targetFoxForm;
+        private bool targetSpawnHidden;
         private bool hasState;
+        private float snapshotElapsed;
+
+        private Vector3 appliedPosition;
+        private Quaternion appliedRotation = Quaternion.identity;
+        private bool hasAppliedTransform;
 
         [SerializeField] private float positionLerpSpeed = 16f;
         [SerializeField] private float rotationLerpSpeed = 18f;
         [SerializeField] private float snapTeleportDistance = 12f;
 
+        public bool HasReceivedState => hasState;
+        public bool TargetSpawnHidden => targetSpawnHidden;
+        public Vector3 TargetPosition => targetPosition;
+
         private void Awake()
         {
-            entity = GetComponent<PlayerEntity>();
-            characterController = GetComponent<CharacterController>();
-            hsinMovement = GetComponent<HsinMovement>();
-            championDriver = GetComponent<IChampionLifecycleDriver>();
-            animator = hsinMovement != null && hsinMovement.animator != null
-                ? hsinMovement.animator
-                : (GetComponent<Animator>() ?? GetComponentInChildren<Animator>(true));
+            CacheReferences();
             targetPosition = transform.position;
             targetYaw = transform.eulerAngles.y;
+            appliedPosition = transform.position;
+            appliedRotation = transform.rotation;
+        }
+
+        private void CacheReferences()
+        {
+            if (entity == null) entity = GetComponent<PlayerEntity>();
+            if (characterController == null) characterController = GetComponent<CharacterController>();
+            if (hsinMovement == null) hsinMovement = GetComponent<HsinMovement>();
+            if (championDriver == null) championDriver = GetComponent<IChampionLifecycleDriver>();
+            if (animator == null)
+            {
+                animator = hsinMovement != null && hsinMovement.animator != null
+                    ? hsinMovement.animator
+                    : (GetComponent<Animator>() ?? GetComponentInChildren<Animator>(true));
+            }
         }
 
         public void ApplySnapshot(
@@ -65,8 +90,9 @@ namespace Game.Networking
             bool isDead,
             bool spawnHidden)
         {
-            if (entity == null) entity = GetComponent<PlayerEntity>();
+            CacheReferences();
 
+            bool spawnHiddenChanged = !hasState || targetSpawnHidden != spawnHidden;
             targetPosition = position;
             targetYaw = yaw;
             targetPlanarVelocity = planarVelocity;
@@ -74,6 +100,9 @@ namespace Game.Networking
             targetGrounded = grounded;
             targetSwimming = swimming;
             targetDashing = dashing;
+            targetFoxForm = foxForm;
+            targetSpawnHidden = spawnHidden;
+            snapshotElapsed = 0f;
 
             if (!hasState || Vector3.Distance(transform.position, position) > snapTeleportDistance)
             {
@@ -84,37 +113,28 @@ namespace Game.Networking
             if (entity != null)
             {
                 entity.SetPlanarVelocity(planarVelocity);
-                entity.IsSpawnHidden = spawnHidden;
-            }
-
-            if (hsinMovement != null)
-            {
-                hsinMovement.isFoxForm = foxForm;
-                if (hsinMovement.foxModelInstance != null && hsinMovement.foxModelInstance.activeSelf != foxForm)
+                if (isDead && entity.IsAlive)
                 {
-                    hsinMovement.foxModelInstance.SetActive(foxForm);
-                    if (hsinMovement.humanMeshes != null)
-                    {
-                        for (int i = 0; i < hsinMovement.humanMeshes.Length; i++)
-                            if (hsinMovement.humanMeshes[i] != null)
-                                hsinMovement.humanMeshes[i].enabled = !foxForm;
-                    }
+                    entity.SetHealth(0, allowRevive: false);
+                }
+
+                if (spawnHiddenChanged || entity.IsSpawnHidden != spawnHidden)
+                {
+                    entity.IsSpawnHidden = spawnHidden;
+                    ApplyRemoteVisualVisibility(spawnHidden);
                 }
             }
         }
 
         public void TriggerRemoteCombatAnimation(byte eventKind, byte attackIndex)
         {
-            if (championDriver == null)
-                championDriver = GetComponent<IChampionLifecycleDriver>();
+            CacheReferences();
             if (championDriver != null)
             {
                 championDriver.TriggerRemoteNetworkCombat(eventKind, attackIndex);
                 return;
             }
 
-            if (animator == null)
-                animator = GetComponent<Animator>() ?? GetComponentInChildren<Animator>(true);
             if (animator == null || animator.runtimeAnimatorController == null)
                 return;
 
@@ -135,32 +155,41 @@ namespace Game.Networking
 
         private void Update()
         {
+            StepInterpolation(Time.deltaTime);
+        }
+
+        /// <summary>Bước nội suy vị trí, góc quay và Animator cho nhân vật từ xa (hỗ trợ gọi trực tiếp trong EditMode test).</summary>
+        public void StepInterpolation(float dt)
+        {
+            CacheReferences();
             if (!hasState || entity == null || !entity.IsRemoteNetworkPlayer)
                 return;
 
-            float dt = Time.deltaTime;
             if (dt <= 0f) return;
 
-            // Nội suy vị trí mượt kết hợp dự đoán nhẹ theo vận tốc ngang
-            Vector3 predicted = targetPosition + targetPlanarVelocity * Mathf.Min(0.06f, dt);
+            snapshotElapsed = Mathf.Min(snapshotElapsed + dt, 0.25f);
+
+            // Nội suy vị trí mượt kết hợp dự đoán nhẹ theo vận tốc ngang (giới hạn 100ms để không vượt lố khi dừng)
+            Vector3 predicted = targetPosition + targetPlanarVelocity * Mathf.Min(0.10f, snapshotElapsed);
             Vector3 nextPos = Vector3.Lerp(transform.position, predicted, 1f - Mathf.Exp(-positionLerpSpeed * dt));
             Quaternion targetRot = Quaternion.Euler(0f, targetYaw, 0f);
             Quaternion nextRot = Quaternion.Slerp(transform.rotation, targetRot, 1f - Mathf.Exp(-rotationLerpSpeed * dt));
 
-            if (characterController != null && characterController.enabled)
-            {
-                characterController.enabled = false;
-                transform.SetPositionAndRotation(nextPos, nextRot);
-                characterController.enabled = true;
-            }
-            else
-            {
-                transform.SetPositionAndRotation(nextPos, nextRot);
-            }
+            ApplyTransform(nextPos, nextRot);
 
             if (championDriver != null && entity.IsAlive)
             {
                 championDriver.ApplyRemoteNetworkState(targetGait, targetGrounded, targetSwimming, targetDashing);
+            }
+            else if (hsinMovement != null)
+            {
+                hsinMovement.ApplyRemoteNetworkState(
+                    targetGait,
+                    targetGrounded,
+                    targetSwimming,
+                    targetDashing,
+                    targetFoxForm,
+                    targetPlanarVelocity);
             }
             else if (animator != null && animator.runtimeAnimatorController != null && entity.IsAlive)
             {
@@ -172,9 +201,45 @@ namespace Game.Networking
             }
         }
 
-        private void TeleportImmediate(Vector3 pos, float yaw)
+        private void LateUpdate()
         {
-            Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
+            if (!hasAppliedTransform || entity == null || !entity.IsRemoteNetworkPlayer)
+                return;
+
+            // Bảo vệ nhân vật từ xa khỏi curve vị trí gốc trong clip animation (Blender) mà không khóa chuyển động P2P
+            Vector3 drift = transform.position - appliedPosition;
+            bool rotDrift = Mathf.Abs(Quaternion.Dot(transform.rotation, appliedRotation)) < 0.9999999f;
+            if (drift.sqrMagnitude < 0.0000001f && !rotDrift)
+                return;
+
+            ApplyTransform(appliedPosition, appliedRotation);
+        }
+
+        private void ApplyRemoteVisualVisibility(bool hidden)
+        {
+            if (hsinMovement != null)
+            {
+                hsinMovement.SetAllVisualRenderersHidden(hidden);
+            }
+            else if (championDriver != null)
+            {
+                championDriver.SetVisualRenderersHidden(hidden);
+            }
+            else
+            {
+                Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+                for (int i = 0; i < renderers.Length; i++)
+                {
+                    if (renderers[i] != null)
+                        renderers[i].forceRenderingOff = hidden;
+                }
+            }
+
+            EntityStreamingManager.Instance?.ForceRefresh();
+        }
+
+        private void ApplyTransform(Vector3 pos, Quaternion rot)
+        {
             if (characterController != null && characterController.enabled)
             {
                 characterController.enabled = false;
@@ -185,6 +250,15 @@ namespace Game.Networking
             {
                 transform.SetPositionAndRotation(pos, rot);
             }
+
+            appliedPosition = pos;
+            appliedRotation = rot;
+            hasAppliedTransform = true;
+        }
+
+        private void TeleportImmediate(Vector3 pos, float yaw)
+        {
+            ApplyTransform(pos, Quaternion.Euler(0f, yaw, 0f));
         }
     }
 }

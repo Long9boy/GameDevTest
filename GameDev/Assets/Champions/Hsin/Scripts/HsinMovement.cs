@@ -1141,9 +1141,7 @@ public class HsinMovement : MonoBehaviour, IVfxPrewarmProvider, IBotLocomotionDr
 
         if (playerEntity != null && playerEntity.IsRemoteNetworkPlayer)
         {
-            expectedPos = transform.position;
-            expectedRot = transform.rotation;
-            hasExpectedPos = true;
+            hasExpectedPos = false;
             return;
         }
 
@@ -1198,6 +1196,8 @@ public class HsinMovement : MonoBehaviour, IVfxPrewarmProvider, IBotLocomotionDr
     // thì nó sẽ đặt nhân vật về lại chỗ cũ mỗi frame => đứng im dù CharacterController đã Move.
     private void LateUpdate()
     {
+        // Nhân vật đồng bộ từ xa qua P2P do P2PRemotePlayerProxy toàn quyền di chuyển & chống drift.
+        if (playerEntity != null && playerEntity.IsRemoteNetworkPlayer) return;
         if (!hasExpectedPos || characterController == null || !characterController.enabled) return;
 
         Vector3 drift = transform.position - expectedPos;
@@ -3997,6 +3997,87 @@ public class HsinMovement : MonoBehaviour, IVfxPrewarmProvider, IBotLocomotionDr
             Destroy(gameObject);
         else
             DestroyImmediate(gameObject);
+    }
+
+    /// <summary>Đồng bộ mốc vị trí chống drift khi có hệ thống ngoài (spawn/respawn/teleport) dịch chuyển Hsin.</summary>
+    public void SyncExpectedTransform()
+    {
+        expectedPos = transform.position;
+        expectedRot = transform.rotation;
+        hasExpectedPos = playerEntity == null || !playerEntity.IsRemoteNetworkPlayer;
+    }
+
+    /// <summary>Áp dụng trạng thái di chuyển/bơi/nhảy/hóa cáo nhận qua P2P lên Animator & IK của Hsin từ xa.</summary>
+    public void ApplyRemoteNetworkState(
+        byte remoteGait,
+        bool remoteGrounded,
+        bool remoteSwimming,
+        bool remoteDashing,
+        bool remoteFoxForm,
+        Vector3 planarVelocity)
+    {
+        if (!animatorReady)
+        {
+            InitAnimatorReference();
+            ValidateAnimator();
+        }
+
+        IsSwimming = remoteSwimming;
+        grounded = remoteGrounded;
+        gait = (Gait)Mathf.Clamp(remoteGait, 0, 3);
+        swimMoving = remoteSwimming && (remoteGait != 0 || planarVelocity.sqrMagnitude > 0.05f);
+        currentPlanarVelocity = planarVelocity;
+        currentSpeed = planarVelocity.magnitude;
+        isFoxForm = remoteFoxForm;
+
+        if (foxVisualActive != remoteFoxForm)
+        {
+            SetFoxVisualActive(remoteFoxForm);
+        }
+
+        bool alive = playerEntity == null || playerEntity.IsAlive;
+        bool stunned = playerEntity != null && playerEntity.IsStunned;
+        float animSpeed = remoteDashing ? 1.85f : 1.0f;
+
+        if (alive)
+        {
+            if (animatorReady && animator != null && animator.runtimeAnimatorController != null && !foxVisualActive)
+            {
+                ApplyLocomotionParameters(
+                    animator,
+                    ref humanAnimParamCache,
+                    remoteSwimming,
+                    remoteGrounded,
+                    gait,
+                    swimMoving,
+                    animSpeed,
+                    allowJumpTrigger: !remoteFoxForm && !stunned,
+                    allowSwimBool: !stunned);
+                if (remoteDashing && !remoteSwimming)
+                    animator.SetFloat(P_AnimSpeed, animSpeed);
+            }
+
+            if (foxVisualActive && foxAnimatorReady && foxAnimator != null && foxModelInstance != null && foxModelInstance.activeInHierarchy)
+            {
+                ApplyLocomotionParameters(
+                    foxAnimator,
+                    ref foxAnimParamCache,
+                    remoteSwimming,
+                    remoteGrounded,
+                    gait,
+                    swimMoving,
+                    animSpeed,
+                    allowJumpTrigger: true,
+                    allowSwimBool: true);
+                if (remoteDashing && !remoteSwimming)
+                    foxAnimator.SetFloat(P_AnimSpeed, animSpeed);
+            }
+        }
+
+        if (footIK != null) footIK.suspend = remoteSwimming || !remoteGrounded || remoteFoxForm || !alive;
+        if (headLookIK != null) headLookIK.suspend = remoteFoxForm || stunned || !alive;
+        UpdateFoxIKSuspendState();
+        prevGrounded = grounded;
     }
 
     /// <summary>Ẩn hoặc hiện tạm toàn bộ renderer của model (phục vụ spawn 1.5s và trạng thái chờ hồi sinh).</summary>

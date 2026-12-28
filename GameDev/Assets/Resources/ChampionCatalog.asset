@@ -27,5 +27,12 @@ MonoBehaviour:
     icon: {fileID: 2800000, guid: c4b8e21a9f734d58b10e6a2c7f941d02, type: 3}
     configJson: {fileID: 4900000, guid: c4b8e21a9f734d58b10e6a2c7f941d03, type: 3}
     damageJson: {fileID: 4900000, guid: c4b8e21a9f734d58b10e6a2c7f941d04, type: 3}
+  - heroId: Dr.Mundo
+    prefab: {fileID: 846556685464949811, guid: dd87b7870a97efa43910f4be6d924792, type: 3}
+    secondaryFormPrefab: {fileID: 0}
+    splashArt: {fileID: 2800000, guid: de81d3765636e0149b7a90ff554694fd, type: 3}
+    icon: {fileID: 2800000, guid: b1c76ed90e26ea54a910c71d9de74daa, type: 3}
+    configJson: {fileID: 4900000, guid: 1c7958840b39c1940858ddb2e85f53dc, type: 3}
+    damageJson: {fileID: 4900000, guid: 0a149ee85dbb6b248825f11e9e7b9767, type: 3}
   sharedHitVfxPrefab: {fileID: 6991733773104574250, guid: 8d3e9976bae47df47a9b85c5ccb317f5, type: 3}
   spawnDropVfxPrefab: {fileID: 3621047873860463696, guid: fb3b9b0b33d48c64c8c11e01dbe71caa, type: 3}

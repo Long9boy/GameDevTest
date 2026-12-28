@@ -1,0 +1,9 @@
+{
+  "attack1": "100% ad",
+  "attack2": "105% ad",
+  "attack3": "120% ad",
+  "attack4": "135% ad",
+  "spell1": "130 + 95% ad magic",
+  "spell2": "90 + 135% ad + 5% maxHp",
+  "spell3": "60 + 4% maxHp magic"
+}

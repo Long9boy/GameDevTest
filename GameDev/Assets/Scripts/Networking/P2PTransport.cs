@@ -20,6 +20,7 @@ namespace Game.Networking
         Pong = 5,
         ReadyState = 6,
         MatchStartSpawns = 7,
+        RoomStatePush = 8,
         EntityState = 10,
         CombatEvent = 11,
         DamageEvent = 12,
@@ -46,15 +47,14 @@ namespace Game.Networking
             public string Uid;
             public uint UidHash;
             public int SlotIndex;
-            public readonly List<IPEndPoint> CandidateEndPoints = new List<IPEndPoint>(4);
+            public readonly List<IPEndPoint> CandidateEndPoints = new List<IPEndPoint>(8);
             public IPEndPoint ActiveEndPoint;
             public bool IsConnected;
             public float LastReceivedTime;
             public float LastPunchSentTime = -10f;
             public float LastPingSentTime = -10f;
             public int RttMs;
-            public ushort LastUnreliableSeq;
-            public bool HasUnreliableSeq;
+            public readonly Dictionary<byte, ushort> LastEntitySeqBySlot = new Dictionary<byte, ushort>(10);
             public readonly HashSet<ushort> ReceivedReliableSeqs = new HashSet<ushort>();
             public readonly Queue<ushort> ReceivedReliableOrder = new Queue<ushort>();
         }
@@ -80,19 +80,23 @@ namespace Game.Networking
         private readonly ConcurrentQueue<IncomingDatagram> incomingQueue = new ConcurrentQueue<IncomingDatagram>();
         private readonly Dictionary<string, PeerConnection> peersByUid = new Dictionary<string, PeerConnection>(StringComparer.Ordinal);
         private readonly Dictionary<uint, PeerConnection> peersByHash = new Dictionary<uint, PeerConnection>();
+        private readonly Dictionary<string, IPEndPoint> earlyPunchEndPoints = new Dictionary<string, IPEndPoint>(StringComparer.Ordinal);
         private readonly List<PendingReliable> pendingReliables = new List<PendingReliable>(32);
 
         private string localUid = string.Empty;
         private uint localUidHash;
         private ushort nextReliableSeq = 1;
         private ushort nextUnreliableSeq = 1;
+        private int sessionGeneration;
 
         public bool IsRunning => running && udp != null;
         public string LocalLanIp { get; private set; } = "127.0.0.1";
+        public string ExtraLocalIps { get; private set; } = string.Empty;
         public int LocalPort { get; private set; }
         public string PublicIp { get; private set; } = string.Empty;
         public int PublicPort { get; private set; }
         public bool IsStunCompleted { get; private set; }
+        public int EndpointVersion { get; private set; }
         public int PeerCount => peersByUid.Count;
 
         public int ConnectedPeerCount
@@ -133,10 +137,13 @@ namespace Game.Networking
 
             localUid = string.IsNullOrEmpty(myUid) ? Guid.NewGuid().ToString("N").Substring(0, 10) : myUid;
             localUidHash = ComputeStableHash(localUid);
-            LocalLanIp = StunClient.GetLocalLanIPv4();
+            List<string> localIps = StunClient.GetAllLocalIPv4s();
+            LocalLanIp = localIps.Count > 0 ? localIps[0] : "127.0.0.1";
+            ExtraLocalIps = localIps.Count > 1 ? string.Join(",", localIps.GetRange(1, localIps.Count - 1)) : string.Empty;
             PublicIp = LocalLanIp;
             PublicPort = 0;
             IsStunCompleted = false;
+            int myGen = ++sessionGeneration;
 
             try
             {
@@ -163,18 +170,24 @@ namespace Game.Networking
             }
 
             running = true;
+            EndpointVersion++;
+            UdpClient capturedUdp = udp;
 
             // Chạy STUN bất đồng bộ trước khi bắt đầu vòng lặp nhận để tìm Public IP:Port trên đúng socket UDP này
             Task.Run(() =>
             {
                 try
                 {
-                    if (udp != null && StunClient.TryDiscoverPublicEndPoint(udp, out string pubIp, out int pubPort, timeoutMs: 1100))
+                    if (running && myGen == sessionGeneration && capturedUdp != null
+                        && StunClient.TryDiscoverPublicEndPoint(capturedUdp, out string pubIp, out int pubPort, timeoutMs: 1200))
                     {
-                        PublicIp = pubIp;
-                        PublicPort = pubPort;
+                        if (running && myGen == sessionGeneration)
+                        {
+                            PublicIp = pubIp;
+                            PublicPort = pubPort;
+                        }
                     }
-                    else
+                    else if (running && myGen == sessionGeneration)
                     {
                         PublicIp = LocalLanIp;
                         PublicPort = LocalPort;
@@ -182,13 +195,20 @@ namespace Game.Networking
                 }
                 catch
                 {
-                    PublicIp = LocalLanIp;
-                    PublicPort = LocalPort;
+                    if (running && myGen == sessionGeneration)
+                    {
+                        PublicIp = LocalLanIp;
+                        PublicPort = LocalPort;
+                    }
                 }
                 finally
                 {
-                    IsStunCompleted = true;
-                    StartReceiveLoop();
+                    if (running && myGen == sessionGeneration)
+                    {
+                        IsStunCompleted = true;
+                        EndpointVersion++;
+                        StartReceiveLoop();
+                    }
                 }
             });
 
@@ -202,8 +222,11 @@ namespace Game.Networking
             localUid = string.IsNullOrEmpty(myUid) ? Guid.NewGuid().ToString("N").Substring(0, 10) : myUid;
             localUidHash = ComputeStableHash(localUid);
             LocalLanIp = "127.0.0.1";
+            ExtraLocalIps = string.Empty;
             PublicIp = "127.0.0.1";
             IsStunCompleted = true;
+            sessionGeneration++;
+            EndpointVersion++;
 
             try
             {
@@ -267,7 +290,14 @@ namespace Game.Networking
             }
         }
 
-        public void RegisterOrUpdatePeer(string uid, int slotIndex, string localIp, int localPort, string publicIp, int publicPort)
+        public void RegisterOrUpdatePeer(
+            string uid,
+            int slotIndex,
+            string localIp,
+            int localPort,
+            string publicIp,
+            int publicPort,
+            string extraLocalIps = null)
         {
             if (string.IsNullOrEmpty(uid) || uid == localUid)
                 return;
@@ -286,8 +316,18 @@ namespace Game.Networking
 
             peer.SlotIndex = slotIndex;
             peer.CandidateEndPoints.Clear();
+            if (earlyPunchEndPoints.TryGetValue(uid, out IPEndPoint earlyEp) && earlyEp != null)
+            {
+                TryAddCandidateEndPoint(peer, earlyEp);
+            }
             TryAddCandidate(peer, publicIp, publicPort);
             TryAddCandidate(peer, localIp, localPort);
+            if (!string.IsNullOrEmpty(extraLocalIps) && localPort > 0)
+            {
+                string[] extras = extraLocalIps.Split(',');
+                for (int i = 0; i < extras.Length; i++)
+                    TryAddCandidate(peer, extras[i], localPort);
+            }
             // Cho phép test 2 bản chạy trên cùng 1 máy qua loopback
             if (localPort > 0)
                 TryAddCandidate(peer, "127.0.0.1", localPort);
@@ -307,6 +347,7 @@ namespace Game.Networking
         {
             peersByUid.Clear();
             peersByHash.Clear();
+            earlyPunchEndPoints.Clear();
             pendingReliables.Clear();
         }
 
@@ -362,9 +403,20 @@ namespace Game.Networking
                 ProcessIncoming(dgram, now);
             }
 
-            // 2. UDP Hole Punching định kỳ cho các peer chưa kết nối & Ping giữ kết nối cho peer đã nối
+            // Chờ STUN hoàn tất để tránh tranh chấp socket UDP trong lúc khám phá Public IP:Port
+            if (!IsStunCompleted)
+                return;
+
+            // 2. UDP Hole Punching định kỳ cho các peer chưa kết nối & Ping/tự phục hồi NAT cho peer đã nối
             foreach (PeerConnection peer in peersByUid.Values)
             {
+                if (peer.IsConnected && peer.LastReceivedTime > 0f && now - peer.LastReceivedTime >= 4.0f)
+                {
+                    // Đường truyền im lặng quá 4s (vd: NAT hết hạn sau khi load scene lâu) -> tự động đục lỗ lại
+                    peer.IsConnected = false;
+                    peer.ActiveEndPoint = null;
+                }
+
                 if (!peer.IsConnected)
                 {
                     if (now - peer.LastPunchSentTime >= 0.25f)
@@ -423,7 +475,14 @@ namespace Game.Networking
                 if ((type == P2PPacketType.PunchHello || type == P2PPacketType.PunchAck) && data.Length > HeaderSize)
                 {
                     string remoteUid = Encoding.UTF8.GetString(data, HeaderSize, data.Length - HeaderSize);
-                    peersByUid.TryGetValue(remoteUid, out peer);
+                    if (!string.IsNullOrEmpty(remoteUid) && remoteUid != localUid)
+                    {
+                        if (!peersByUid.TryGetValue(remoteUid, out peer))
+                        {
+                            // Lưu tạm endpoint NAT thật của peer vừa punch tới trước khi Firebase poll xong
+                            earlyPunchEndPoints[remoteUid] = dgram.Sender;
+                        }
+                    }
                 }
                 if (peer == null) return;
             }
@@ -500,12 +559,13 @@ namespace Game.Networking
                     peer.ReceivedReliableSeqs.Remove(oldest);
                 }
             }
-            else if (type == P2PPacketType.EntityState)
+            else if (type == P2PPacketType.EntityState && data.Length > HeaderSize)
             {
-                if (peer.HasUnreliableSeq && !IsNewerSequence(seq, peer.LastUnreliableSeq))
+                // Theo dõi sequence riêng từng slot để gói Bot đến lệch thứ tự không làm rớt gói Player
+                byte slotKey = data[HeaderSize];
+                if (peer.LastEntitySeqBySlot.TryGetValue(slotKey, out ushort lastSeq) && !IsNewerSequence(seq, lastSeq))
                     return;
-                peer.HasUnreliableSeq = true;
-                peer.LastUnreliableSeq = seq;
+                peer.LastEntitySeqBySlot[slotKey] = seq;
             }
 
             PacketReceived?.Invoke(peer, type, data, HeaderSize, data.Length - HeaderSize);
@@ -559,7 +619,13 @@ namespace Game.Networking
                 return;
             if (!IPAddress.TryParse(ipStr.Trim(), out IPAddress ip))
                 return;
-            var ep = new IPEndPoint(ip, port);
+            TryAddCandidateEndPoint(peer, new IPEndPoint(ip, port));
+        }
+
+        private static void TryAddCandidateEndPoint(PeerConnection peer, IPEndPoint ep)
+        {
+            if (peer == null || ep == null || ep.Port <= 0 || ep.Port > 65535)
+                return;
             for (int i = 0; i < peer.CandidateEndPoints.Count; i++)
             {
                 if (peer.CandidateEndPoints[i].Equals(ep))
@@ -595,6 +661,7 @@ namespace Game.Networking
         public void Stop()
         {
             running = false;
+            sessionGeneration++;
             try { udp?.Close(); } catch { }
             try { udp?.Dispose(); } catch { }
             udp = null;

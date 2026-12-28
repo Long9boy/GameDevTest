@@ -42,6 +42,7 @@ namespace Game.Wad.Editor
 
         // UI state — Tab 1
         private bool showBuildSettings = true;
+        private bool showServerPublishSection = true;
         private bool showClientScenes = true;
         private bool showSharedSection = true;
         private bool showMapsSection = true;
@@ -159,6 +160,8 @@ namespace Game.Wad.Editor
             DrawBuildSettingsSection();
             EditorGUILayout.Space(4f);
             DrawBuildActionButtons();
+            EditorGUILayout.Space(6f);
+            DrawServerAndAutoUpdateSection();
             EditorGUILayout.Space(6f);
             DrawClientScenesSection();
             DrawSharedPackageSection();
@@ -305,6 +308,96 @@ namespace Game.Wad.Editor
                     }
                 }
             }
+        }
+
+        private void DrawServerAndAutoUpdateSection()
+        {
+            showServerPublishSection = EditorGUILayout.Foldout(
+                showServerPublishSection,
+                "1.5. Dedicated Server & Phát Hành Auto-Update (Kiểu Liên Minh)",
+                true,
+                EditorStyles.foldoutHeader);
+            if (!showServerPublishSection) return;
+
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                config.serverBaseUrl = EditorGUILayout.TextField("Server URL (HTTPS)", config.serverBaseUrl);
+                config.autoUpdateEnabled = EditorGUILayout.Toggle("Bật Auto-Update khi mở game", config.autoUpdateEnabled);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    config.sshHostAlias = EditorGUILayout.TextField("SSH Host Alias", config.sshHostAlias);
+                    config.patchAdminToken = EditorGUILayout.TextField("Patch Admin Token", config.patchAdminToken);
+                }
+                config.remotePatchDir = EditorGUILayout.TextField("Remote Patch Dir", config.remotePatchDir);
+                config.releaseNotes = EditorGUILayout.TextField("Ghi chú bản cập nhật", config.releaseNotes);
+
+                EditorGUILayout.Space(4f);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    Color prevBg = GUI.backgroundColor;
+
+                    if (GUILayout.Button("Ghi server_config.json\nvào thư mục Build", GUILayout.Height(36f)))
+                    {
+                        SaveConfigDirty();
+                        WadBuildPipeline.WriteServerConfigToOutput(config);
+                    }
+
+                    GUI.backgroundColor = new Color(0.30f, 0.70f, 0.96f);
+                    if (GUILayout.Button($"Deploy Server lên {config.sshHostAlias}\n(SSH / systemd port 80)", GUILayout.Height(36f)))
+                    {
+                        SaveConfigDirty();
+                        LaunchServerScript("deploy_to_long9boy.ps1", $"-SshHost \"{config.sshHostAlias}\"");
+                    }
+
+                    GUI.backgroundColor = new Color(0.96f, 0.72f, 0.24f);
+                    if (GUILayout.Button("Phát hành Patch .wad\n(Hot-Patch không restart)", GUILayout.Height(36f)))
+                    {
+                        SaveConfigDirty();
+                        WadBuildPipeline.WriteServerConfigToOutput(config);
+                        string args = BuildPublishPatchArgs(wadOnly: true);
+                        LaunchServerScript("publish_patch.ps1", args);
+                    }
+
+                    GUI.backgroundColor = new Color(0.32f, 0.82f, 0.48f);
+                    if (GUILayout.Button("Phát hành Full Patch\n(Client .exe + .wad)", GUILayout.Height(36f)))
+                    {
+                        SaveConfigDirty();
+                        WadBuildPipeline.WriteServerConfigToOutput(config);
+                        string args = BuildPublishPatchArgs(wadOnly: false);
+                        LaunchServerScript("publish_patch.ps1", args);
+                    }
+
+                    GUI.backgroundColor = prevBg;
+                }
+            }
+        }
+
+        private string BuildPublishPatchArgs(bool wadOnly)
+        {
+            string notesEsc = (config.releaseNotes ?? string.Empty).Replace("\"", "'");
+            string wadSwitch = wadOnly ? "-WadOnly" : string.Empty;
+            return $"-BuildDir \"{config.outputDirectory}\" -Version \"{config.buildVersion}\" -ReleaseNotes \"{notesEsc}\" {wadSwitch} -SshHost \"{config.sshHostAlias}\" -ServerUrl \"{config.serverBaseUrl}\" -RemotePatchDir \"{config.remotePatchDir}\" -AdminToken \"{config.patchAdminToken}\"";
+        }
+
+        private static void LaunchServerScript(string scriptFileName, string extraArgs)
+        {
+            string projectRoot = Directory.GetParent(Application.dataPath)?.FullName ?? string.Empty;
+            string repoRoot = Directory.GetParent(projectRoot)?.FullName ?? projectRoot;
+            string scriptPath = Path.Combine(repoRoot, "server", scriptFileName);
+            if (!File.Exists(scriptPath))
+            {
+                EditorUtility.DisplayDialog("Thiếu Script Server", $"Không tìm thấy script:\n{scriptPath}", "OK");
+                return;
+            }
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoExit -ExecutionPolicy Bypass -File \"{scriptPath}\" {extraArgs}",
+                WorkingDirectory = repoRoot,
+                UseShellExecute = true
+            };
+            Process.Start(psi);
         }
 
         private void DrawClientScenesSection()

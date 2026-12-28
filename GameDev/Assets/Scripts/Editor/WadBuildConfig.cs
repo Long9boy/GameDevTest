@@ -104,6 +104,14 @@ namespace Game.Wad.Editor
         public bool disableEngineCodeStrippingForClient = true;
         public bool syncChampionCatalogBeforeBuild = true;
 
+        [Header("Dedicated Server & Auto-Update (LoL-Style)")]
+        public string serverBaseUrl = "https://long9boy.expsolution.io";
+        public bool autoUpdateEnabled = true;
+        public string sshHostAlias = "lily";
+        public string remotePatchDir = "/opt/gamedev-server/patches/current";
+        public string patchAdminToken = "gamedev-patch-admin";
+        public string releaseNotes = "Cap nhat noi dung game moi nhat.";
+
         [Header("Scene đóng gói trong Client (mặc định chỉ Lobby)")]
         public List<string> clientScenes = new List<string>
         {
@@ -178,15 +186,33 @@ namespace Game.Wad.Editor
         {
             WadBuildConfig config = AssetDatabase.LoadAssetAtPath<WadBuildConfig>(DefaultAssetPath);
             if (config != null)
+            {
+                config.EnsureServerDefaults();
                 return config;
+            }
 
             EnsureAssetFolder("Assets/Settings");
             config = CreateInstance<WadBuildConfig>();
             config.PopulateProjectDefaults();
+            config.EnsureServerDefaults();
             AssetDatabase.CreateAsset(config, DefaultAssetPath);
             AssetDatabase.SaveAssets();
             Debug.Log($"[WadBuildConfig] Đã tạo cấu hình mặc định tại '{DefaultAssetPath}'.");
             return config;
+        }
+
+        public void EnsureServerDefaults()
+        {
+            if (string.IsNullOrWhiteSpace(serverBaseUrl))
+                serverBaseUrl = "https://long9boy.expsolution.io";
+            if (string.IsNullOrWhiteSpace(sshHostAlias))
+                sshHostAlias = "lily";
+            if (string.IsNullOrWhiteSpace(remotePatchDir))
+                remotePatchDir = "/opt/gamedev-server/patches/current";
+            if (string.IsNullOrWhiteSpace(patchAdminToken))
+                patchAdminToken = "gamedev-patch-admin";
+            if (string.IsNullOrWhiteSpace(releaseNotes))
+                releaseNotes = "Cap nhat noi dung game moi nhat.";
         }
 
         public void PopulateProjectDefaults()

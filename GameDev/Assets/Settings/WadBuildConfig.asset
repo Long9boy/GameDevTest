@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7eca5bc11412534d8f6f222643fc76e, type: 3}
   m_Name: WadBuildConfig
   m_EditorClassIdentifier: Assembly-CSharp-Editor::Game.Wad.Editor.WadBuildConfig
-  outputDirectory: D:/GameBuild
+  outputDirectory: D:/WutheringImpact
   executableName: WutheringImpact.exe
   wadRootRelativePath: DATA/FINAL
   wadFileExtension: .wad
-  buildVersion: 1.0.0
+  buildVersion: 1.0.1
   buildTarget: 19
   clientCompression: 0
   wadCompression: 0
@@ -24,6 +24,12 @@ MonoBehaviour:
   stripCatalogResourcesFromClient: 1
   disableEngineCodeStrippingForClient: 1
   syncChampionCatalogBeforeBuild: 1
+  serverBaseUrl: https://long9boy.expsolution.io
+  autoUpdateEnabled: 1
+  sshHostAlias: lily
+  remotePatchDir: /opt/gamedev-server/patches/current
+  patchAdminToken: gamedev-patch-admin
+  releaseNotes: Cap nhat Dedicated Server, Auto-Update, sua loi dong bo vi tri/lo lung, va them tuong Dr.Mundo.
   clientScenes:
   - Assets/Scenes/Lobby.unity
   sharedPackage:
@@ -51,6 +57,16 @@ MonoBehaviour:
     outputSubfolder: Maps
     scenePath: Assets/Scenes/World.unity
   championPackages:
+  - enabled: 1
+    heroId: Dr.Mundo
+    outputSubfolder: Champions
+    primaryPrefabPath: Assets/Champions/Dr.Mundo/Dr.Mundo.prefab
+    secondaryFormPrefabPath: 
+    splashArtPath: Assets/Champions/Dr.Mundo/Portraits/Splash art.png
+    iconPath: Assets/Champions/Dr.Mundo/Portraits/icon.png
+    configJsonPath: Assets/Champions/Dr.Mundo/Data/Dr.Mundo-config.json
+    damageJsonPath: Assets/Champions/Dr.Mundo/Data/Dr.Mundo-damage.json
+    extraAssetPaths: []
   - enabled: 1
     heroId: Hsin
     outputSubfolder: Champions

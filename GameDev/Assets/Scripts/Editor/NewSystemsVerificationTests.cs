@@ -96,6 +96,7 @@ namespace Game.EditorTests
             RunCase(nameof(Test_Banner10Points_1000Target_KdaAssistTracking_AndWinningTeamMvp), Test_Banner10Points_1000Target_KdaAssistTracking_AndWinningTeamMvp);
             RunCase(nameof(Test_OutOfCombatHealthRegen_StartsAt9s_ResetsOnCombat_HealsToFull), Test_OutOfCombatHealthRegen_StartsAt9s_ResetsOnCombat_HealsToFull);
             RunCase(nameof(Test_FirebaseAuthRoomHelpers_StunParser_AndLiveP2PUdpLoopback), Test_FirebaseAuthRoomHelpers_StunParser_AndLiveP2PUdpLoopback);
+            RunCase(nameof(Test_RemoteHsinMovesSmoothly_WithoutLateUpdateSnapBack_AndPerSlotEntitySeq), Test_RemoteHsinMovesSmoothly_WithoutLateUpdateSnapBack_AndPerSlotEntitySeq);
 
             sb.AppendLine($"Summary: passed={passed}, failed={failed}");
 
@@ -971,6 +972,134 @@ namespace Game.EditorTests
 
                 Assert.IsTrue(bReceivedReliable, "Peer B must receive reliable CombatEvent packet from Peer A.");
                 Assert.AreEqual(3, receivedAttackIdx);
+            }
+        }
+
+        [Test]
+        public static void Test_RemoteHsinMovesSmoothly_WithoutLateUpdateSnapBack_AndPerSlotEntitySeq()
+        {
+            var cleanup = new List<GameObject>();
+            try
+            {
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var hsinAwake = typeof(HsinMovement).GetMethod("Awake", flags);
+                var hsinUpdate = typeof(HsinMovement).GetMethod("Update", flags);
+                var hsinLateUpdate = typeof(HsinMovement).GetMethod("LateUpdate", flags);
+                var proxyLateUpdate = typeof(P2PRemotePlayerProxy).GetMethod("LateUpdate", flags);
+                Assert.NotNull(hsinAwake);
+                Assert.NotNull(hsinUpdate);
+                Assert.NotNull(hsinLateUpdate);
+                Assert.NotNull(proxyLateUpdate);
+
+                // 1. Remote Hsin: HsinMovement.Update + P2PRemotePlayerProxy + HsinMovement.LateUpdate MUST NOT freeze position
+                var remoteGo = new GameObject("RemoteHsinMoveTest");
+                cleanup.Add(remoteGo);
+                remoteGo.transform.position = new Vector3(0f, 10f, 0f);
+                var remoteCc = remoteGo.AddComponent<CharacterController>();
+                remoteCc.enabled = true;
+                var remoteEnt = remoteGo.AddComponent<PlayerEntity>();
+                remoteEnt.Configure("RemotePlayer", 2, localPlayer: false, startingHealth: 1000);
+                remoteEnt.IsRemoteNetworkPlayer = true;
+                var remoteHsin = remoteGo.AddComponent<HsinMovement>();
+                hsinAwake.Invoke(remoteHsin, null);
+                var proxy = remoteGo.AddComponent<P2PRemotePlayerProxy>();
+
+                // Snapshot #1 (xa > 12m -> teleport tức thì)
+                hsinUpdate.Invoke(remoteHsin, null);
+                Vector3 initialRemotePos = new Vector3(50f, 10f, 30f);
+                proxy.ApplySnapshot(initialRemotePos, 90f, Vector3.zero, gait: 0, grounded: true, swimming: false, dashing: false, foxForm: false, isDead: false, spawnHidden: false);
+                proxy.StepInterpolation(0.05f);
+                hsinLateUpdate.Invoke(remoteHsin, null);
+                proxyLateUpdate.Invoke(proxy, null);
+                Assert.Less(Vector3.Distance(remoteGo.transform.position, initialRemotePos), 0.1f,
+                    "Remote Hsin initial teleport must NOT be snapped back by HsinMovement.LateUpdate.");
+
+                // Snapshot #2..#20: người chơi từ xa chạy về hướng +X (6 m/s)
+                Vector3 movedPos = initialRemotePos;
+                for (int frame = 0; frame < 20; frame++)
+                {
+                    movedPos += new Vector3(0.3f, 0f, 0f);
+                    hsinUpdate.Invoke(remoteHsin, null);
+                    proxy.ApplySnapshot(movedPos, 90f, new Vector3(6f, 0f, 0f), gait: 2, grounded: true, swimming: false, dashing: false, foxForm: false, isDead: false, spawnHidden: false);
+                    proxy.StepInterpolation(0.05f);
+                    hsinLateUpdate.Invoke(remoteHsin, null);
+                    proxyLateUpdate.Invoke(proxy, null);
+                }
+
+                Assert.Greater(remoteGo.transform.position.x, initialRemotePos.x + 4.5f,
+                    "Remote Hsin position must advance smoothly along networked snapshots instead of running in place.");
+                Assert.Less(Mathf.Abs(Mathf.DeltaAngle(remoteGo.transform.eulerAngles.y, 90f)), 5f,
+                    "Remote Hsin yaw rotation must follow networked facing direction.");
+
+                // Giả lập clip Blender root-curve kéo lệch vị trí giữa Update và LateUpdate -> P2PRemotePlayerProxy.LateUpdate phải giữ lại
+                Vector3 beforeAnimatorDrift = remoteGo.transform.position;
+                remoteCc.enabled = false;
+                remoteGo.transform.position = Vector3.zero;
+                remoteCc.enabled = true;
+                hsinLateUpdate.Invoke(remoteHsin, null);
+                proxyLateUpdate.Invoke(proxy, null);
+                Assert.Less(Vector3.Distance(remoteGo.transform.position, beforeAnimatorDrift), 0.001f,
+                    "P2PRemotePlayerProxy.LateUpdate must protect remote player from Animator root-position curve drift.");
+
+                // 2. Local Hsin: PlayerSpawnSequence teleport KHÔNG được bị HsinMovement.LateUpdate kéo ngược về vị trí cũ
+                var localGo = new GameObject("LocalHsinSpawnTeleportTest");
+                cleanup.Add(localGo);
+                localGo.transform.position = new Vector3(-80f, 20f, -300f);
+                var localCc = localGo.AddComponent<CharacterController>();
+                localCc.enabled = true;
+                var localEnt = localGo.AddComponent<PlayerEntity>();
+                localEnt.Configure("LocalPlayer", 1, localPlayer: true, startingHealth: 1000);
+                var localHsin = localGo.AddComponent<HsinMovement>();
+                hsinAwake.Invoke(localHsin, null);
+                var localSeq = localGo.AddComponent<PlayerSpawnSequence>();
+
+                hsinUpdate.Invoke(localHsin, null);
+                Vector3 hostSpawn = new Vector3(90f, 30f, 120f);
+                localSeq.BeginInitialMatchSpawn(hostSpawn, 1.5f, 5.0f, null);
+                hsinLateUpdate.Invoke(localHsin, null);
+                Assert.Less(Vector3.Distance(localGo.transform.position, hostSpawn), 0.05f,
+                    "PlayerSpawnSequence teleport must sync HsinMovement.expectedPos so LateUpdate never snaps local player back.");
+
+                // 3. P2PTransport: EntityState theo dõi sequence riêng từng slot (gói Bot đến sau không làm rớt gói Player)
+                using (var hostT = new P2PTransport())
+                using (var clientT = new P2PTransport())
+                {
+                    Assert.IsTrue(hostT.StartImmediateLoopback("host_seq"));
+                    Assert.IsTrue(clientT.StartImmediateLoopback("client_seq"));
+                    hostT.RegisterOrUpdatePeer("client_seq", 5, "127.0.0.1", clientT.LocalPort, "127.0.0.1", clientT.LocalPort);
+                    clientT.RegisterOrUpdatePeer("host_seq", 0, "127.0.0.1", hostT.LocalPort, "127.0.0.1", hostT.LocalPort);
+
+                    var receivedSlots = new HashSet<byte>();
+                    clientT.PacketReceived += (_, pktType, buf, off, len) =>
+                    {
+                        if (pktType == P2PPacketType.EntityState && len >= 1)
+                            receivedSlots.Add(buf[off]);
+                    };
+
+                    for (int step = 0; step < 30 && (hostT.ConnectedPeerCount == 0 || clientT.ConnectedPeerCount == 0); step++)
+                    {
+                        hostT.Poll();
+                        clientT.Poll();
+                        Thread.Sleep(15);
+                    }
+                    Assert.AreEqual(1, hostT.ConnectedPeerCount);
+                    Assert.AreEqual(1, clientT.ConnectedPeerCount);
+
+                    hostT.Broadcast(P2PPacketType.EntityState, new byte[] { 0, 1, 2, 3 }, reliable: false);
+                    hostT.Broadcast(P2PPacketType.EntityState, new byte[] { 1, 4, 5, 6 }, reliable: false);
+                    for (int step = 0; step < 30 && receivedSlots.Count < 2; step++)
+                    {
+                        hostT.Poll();
+                        clientT.Poll();
+                        Thread.Sleep(15);
+                    }
+                    Assert.IsTrue(receivedSlots.Contains(0), "Client must receive Host player EntityState (slot 0).");
+                    Assert.IsTrue(receivedSlots.Contains(1), "Client must receive Bot EntityState (slot 1).");
+                }
+            }
+            finally
+            {
+                Cleanup(cleanup);
             }
         }
 
