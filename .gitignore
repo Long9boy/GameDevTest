@@ -61,6 +61,9 @@ Thumbs.db
 /Aplaybox_Hsin/
 /Fluerdelys.blend
 /graphify-out/
+/server/data/
+/server/patches/
+/server/downloads/
 
 # ==============================================================================
 # Third-party Unity Asset Store packs (folders + corresponding .meta files)
@@ -99,3 +102,6 @@ Thumbs.db
 /GameDev/Assets/Vefects.meta
 /GameDev/Assets/YughuesFreeSandMaterials/
 /GameDev/Assets/YughuesFreeSandMaterials.meta
+
+# League asset extraction (Riot IP, large files)
+LoLExtract/

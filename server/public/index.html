@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wuthering Impact — Chiến Trường Chiếm Cờ 5v5 | Tải Game & Auto-Update</title>
+  <meta name="description" content="Tải Wuthering Impact 5v5 Online — Kiến trúc Server-Client WebSocket độ trễ thấp và hệ thống Auto-Update gói .wad kiểu Liên Minh Huyền Thoại." />
+  <style>
+    :root {
+      --obsidian-950: #060911;
+      --obsidian-900: #0b1120;
+      --obsidian-800: #111a2e;
+      --obsidian-700: #18233d;
+      --gold-300: #fbe4a2;
+      --gold-400: #e8c36a;
+      --gold-500: #cfa042;
+      --gold-700: #7f5d1e;
+      --azure-400: #4cc9ff;
+      --emerald-400: #3be892;
+      --crimson-400: #ff5b69;
+      --text-primary: #f1f5ff;
+      --text-secondary: #a5b4cf;
+      --border-gold: rgba(232, 195, 106, 0.34);
+      --border-soft: rgba(148, 174, 224, 0.16);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at 50% -10%, #16233f 0%, var(--obsidian-950) 62%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Nav */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 9, 17, 0.82);
+      border-bottom: 1px solid var(--border-gold);
+    }
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      height: 40px;
+      width: auto;
+      filter: drop-shadow(0 0 10px rgba(232, 195, 106, 0.45));
+    }
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+      background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .nav-links a:hover { color: var(--gold-300); }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(59, 232, 146, 0.1);
+      border: 1px solid rgba(59, 232, 146, 0.35);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--emerald-400);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald-400);
+      box-shadow: 0 0 10px var(--emerald-400);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 24px 86px;
+      background:
+        linear-gradient(180deg, rgba(6, 9, 17, 0.52) 0%, rgba(6, 9, 17, 0.78) 65%, var(--obsidian-950) 100%),
+        url('/assets/hero-bg.png') center/cover no-repeat;
+      border-bottom: 1px solid var(--border-gold);
+    }
+    .hero-inner {
+      max-width: 1120px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-crest {
+      width: 240px;
+      max-width: 60%;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.75));
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(11, 17, 32, 0.82);
+      border: 1px solid var(--border-gold);
+      color: var(--azure-400);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1.12;
+      background: linear-gradient(180deg, #fff5d6 0%, var(--gold-400) 58%, var(--gold-500) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 6px 32px rgba(0, 0, 0, 0.65);
+      margin-bottom: 16px;
+    }
+    .hero p.lead {
+      max-width: 760px;
+      margin: 0 auto 30px;
+      font-size: 1.08rem;
+      color: #dbe6fc;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 30px;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-gold {
+      background: linear-gradient(180deg, #f3d27d 0%, #c6912e 100%);
+      color: #140f04;
+      border-color: #ffefc2;
+      box-shadow: 0 10px 28px rgba(207, 160, 66, 0.38);
+    }
+    .btn-gold:hover { box-shadow: 0 14px 36px rgba(232, 195, 106, 0.52); }
+    .btn-obsidian {
+      background: rgba(17, 26, 46, 0.88);
+      color: var(--gold-300);
+      border-color: var(--border-gold);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+    .btn-obsidian:hover { border-color: var(--gold-400); background: rgba(24, 35, 61, 0.96); }
+    .btn-sm {
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      border-radius: 9px;
+    }
+    .btn-disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* Live Metrics Strip */
+    .metrics-strip {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      background: rgba(11, 17, 32, 0.86);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      backdrop-filter: blur(10px);
+    }
+    .metric {
+      text-align: center;
+      padding: 4px 8px;
+      border-right: 1px solid var(--border-soft);
+    }
+    .metric:last-child { border-right: none; }
+    .metric-val {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--gold-300);
+    }
+    .metric-lbl {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 68px 24px;
+    }
+    .section-head {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--gold-300);
+      margin-bottom: 10px;
+    }
+    .section-head p {
+      color: var(--text-secondary);
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .gold-rule {
+      width: 110px;
+      height: 3px;
+      margin: 14px auto 0;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, var(--gold-400), transparent);
+    }
+
+    /* Download Cards */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .card {
+      background: linear-gradient(160deg, rgba(17, 26, 46, 0.94), rgba(9, 14, 26, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .card-featured {
+      border-color: var(--gold-400);
+      box-shadow: 0 18px 48px rgba(207, 160, 66, 0.16);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .badge-gold { background: rgba(232, 195, 106, 0.16); color: var(--gold-300); border: 1px solid var(--border-gold); }
+    .badge-azure { background: rgba(76, 201, 255, 0.14); color: var(--azure-400); border: 1px solid rgba(76, 201, 255, 0.34); }
+    .badge-emerald { background: rgba(59, 232, 146, 0.14); color: var(--emerald-400); border: 1px solid rgba(59, 232, 146, 0.34); }
+
+    .card h3 {
+      font-size: 1.38rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .card .desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+    .spec-list {
+      list-style: none;
+      margin-bottom: 24px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #d7e2f8;
+    }
+    .spec-list li::before {
+      content: "✦";
+      color: var(--gold-400);
+      margin-right: 10px;
+    }
+    .download-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+    .file-size {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+    .file-size strong { color: var(--gold-300); font-size: 1.02rem; }
+
+    /* Champions */
+    .champ-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .champ-card {
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-gold);
+      background: var(--obsidian-900);
+      display: flex;
+      flex-direction: column;
+    }
+    .champ-art {
+      position: relative;
+      height: 300px;
+      overflow: hidden;
+      background: #080c16;
+    }
+    .champ-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      transition: transform 0.45s ease;
+    }
+    .champ-card:hover .champ-art img { transform: scale(1.05); }
+    .champ-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 45%, rgba(11, 17, 32, 0.98) 100%);
+    }
+    .champ-name-overlay {
+      position: absolute;
+      bottom: 14px;
+      left: 22px;
+      right: 22px;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .champ-name-overlay h3 {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--gold-300);
+    }
+    .champ-body {
+      padding: 18px 22px 24px;
+    }
+    .champ-body p {
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      margin-bottom: 16px;
+    }
+    .skills-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .skill-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(24, 35, 61, 0.8);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 6px 12px 6px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .skill-chip img {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--border-gold);
+    }
+
+    /* Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .step-card {
+      background: rgba(17, 26, 46, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 24px;
+    }
+    .step-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(232, 195, 106, 0.16);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-300);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .step-card h4 { margin-bottom: 8px; color: #fff; font-size: 1.06rem; }
+    .step-card p { font-size: 0.9rem; color: var(--text-secondary); }
+    code {
+      font-family: Consolas, "Cascadia Code", monospace;
+      background: rgba(6, 9, 17, 0.9);
+      border: 1px solid var(--border-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: var(--azure-400);
+      font-size: 0.86em;
+    }
+
+    /* Manifest Table */
+    .manifest-wrap {
+      background: rgba(11, 17, 32, 0.9);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .manifest-toolbar {
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(17, 26, 46, 0.75);
+    }
+    .table-scroll { overflow-x: auto; max-height: 440px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 18px; text-align: left; border-bottom: 1px solid var(--border-soft); }
+    th {
+      position: sticky;
+      top: 0;
+      background: #0e1629;
+      color: var(--gold-300);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+    }
+    tr:hover td { background: rgba(76, 201, 255, 0.05); }
+    .mono { font-family: Consolas, monospace; font-size: 0.82rem; color: var(--text-secondary); }
+
+    footer {
+      border-top: 1px solid var(--border-gold);
+      background: rgba(6, 9, 17, 0.94);
+      padding: 32px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+    footer strong { color: var(--gold-300); }
+
+    @media (max-width: 860px) {
+      .download-grid, .champ-grid, .steps-grid { grid-template-columns: 1fr; }
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+      .metric { border-right: none; border-bottom: 1px solid var(--border-soft); padding-bottom: 10px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <img src="/assets/crest.png" alt="Wuthering Impact Crest" />
+        <div>
+          <div class="brand-title">WUTHERING IMPACT</div>
+          <div class="brand-sub">Server-Client 5v5 • Auto-Update WAD</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#download">Tải Game</a>
+        <a href="#champions">Tướng</a>
+        <a href="#guide">Hướng Dẫn</a>
+        <a href="#manifest">Dữ Liệu .WAD</a>
+      </nav>
+      <div class="status-pill" id="navStatusPill">
+        <span class="status-dot" id="navStatusDot"></span>
+        <span id="navStatusText">Đang kiểm tra Server...</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <img class="hero-crest" src="/assets/crest.png" alt="Chiến Trường Chiếm Cờ" />
+      <div>
+        <span class="hero-kicker">Dedicated Server • WebSocket 20Hz • LoL-Style Auto-Patcher</span>
+      </div>
+      <h1>CHIẾN TRƯỜNG CHIẾM CỜ 5v5</h1>
+      <p class="lead">
+        Tải xuống <strong>duy nhất 1 tệp cài đặt <code>WutheringImpact-Setup.exe</code></strong> cho Windows 64-bit.
+        Tự động cài vào <code>C:\Program Files\WutheringImpact</code> hoặc chọn đường dẫn riêng cho các gói
+        <code>.WAD</code> giống hệt Liên Minh Huyền Thoại — kết nối tập trung qua <strong>Server–Client WebSocket</strong>.
+      </p>
+
+      <div class="hero-actions">
+        <a id="heroBtnInstaller" href="#download" class="btn btn-gold">⬇ TẢI BỘ CÀI ĐẶT (1 FILE .EXE)</a>
+        <a id="heroBtnFull" href="#download" class="btn btn-obsidian">📦 TẢI BẢN PORTABLE (.ZIP)</a>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric">
+          <div class="metric-val" id="metricVersion">v---</div>
+          <div class="metric-lbl">Phiên Bản Hiện Tại</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="metricRooms">0</div>
+          <div class="metric-lbl">Phòng Đang Mở</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="metricPlayers">0</div>
+          <div class="metric-lbl">Người Chơi Online</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="metricDataSize">---</div>
+          <div class="metric-lbl">Tổng Dữ Liệu Patch</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section id="download" class="container">
+      <div class="section-head">
+        <h2>TẢI GAME CHO WINDOWS 64-BIT</h2>
+        <p>Khuyên dùng <strong>Trình Cài Đặt 1 File <code>.EXE</code></strong> giống Liên Minh: chọn <code>C:\Program Files\WutheringImpact</code> hoặc bất kỳ ổ đĩa nào cho các tệp <code>.wad</code>.</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div class="download-grid">
+        <article class="card card-featured">
+          <span class="badge badge-gold">Khuyên Dùng • 1 File .EXE Giống Liên Minh</span>
+          <h3>Trình Cài Đặt Chính Thức (WutheringImpact-Setup.exe)</h3>
+          <p class="desc">
+            Chỉ cần tải <strong>1 file <code>.exe</code> siêu nhẹ</strong> (~40 KB) — không cần giải nén <code>.zip</code>.
+            Mở lên để chọn cài mặc định vào <code>C:\Program Files\WutheringImpact</code> hoặc tùy chọn thư mục riêng cho các gói <code>.WAD</code>.
+          </p>
+          <ul class="spec-list">
+            <li>Mặc định cài vào <code>C:\Program Files\WutheringImpact</code> (tự cấp quyền Auto-Update không cần UAC về sau)</li>
+            <li>Cho phép chọn đường dẫn lưu gói <code>.WAD</code> riêng (VD: ổ <code>D:\</code>) hoặc tải trực tiếp trong game</li>
+            <li>Tự động tải &amp; kiểm tra SHA-256 toàn bộ Client + <code>.WAD</code> và tạo icon ngoài Desktop &amp; Start Menu</li>
+          </ul>
+          <div class="download-meta">
+            <div class="file-size">Bộ cài .EXE: <strong id="installerSizeText">Đang kiểm tra...</strong></div>
+            <a id="btnDownloadInstaller" href="#" class="btn btn-gold btn-sm btn-disabled">⬇ Tải WutheringImpact-Setup.exe</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-azure">Tải Thủ Công • Portable .ZIP</span>
+          <h3>Bản Nén Di Động (Không Cần Cài Đặt)</h3>
+          <p class="desc">
+            Dành cho máy muốn tự giải nén ra thư mục bất kỳ hoặc chép USB sang nhiều máy tính mà không qua trình cài đặt.
+            Vẫn tích hợp sẵn <code>server_config.json</code> và tự động cập nhật nóng <code>.WAD</code>.
+          </p>
+          <ul class="spec-list">
+            <li><strong>Bản Launcher (.zip):</strong> chỉ chứa phần lõi Client, mở lên Patcher tự tải các gói <code>.wad</code></li>
+            <li><strong>Bản Đầy Đủ (.zip):</strong> kèm sẵn toàn bộ <code>DATA/FINAL/*.wad</code> (World + Hsin + Nakroth)</li>
+            <li>Hỗ trợ tiếp tục tải (HTTP Range Resume) nếu đường truyền bị gián đoạn</li>
+          </ul>
+          <div class="download-meta">
+            <div class="file-size">
+              Launcher: <strong id="launcherSizeText">---</strong> &nbsp;•&nbsp; Full: <strong id="fullSizeText">---</strong>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a id="btnDownloadLauncher" href="#" class="btn btn-obsidian btn-sm btn-disabled">⬇ Launcher .zip</a>
+              <a id="btnDownloadFull" href="#" class="btn btn-obsidian btn-sm btn-disabled">📦 Full .zip</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="champions" class="container" style="padding-top: 16px;">
+      <div class="section-head">
+        <h2>TƯỚNG XUẤT TRẬN</h2>
+        <p>Mỗi tướng được đóng gói thành một tệp <code>.wad</code> độc lập (chứa sẵn Splash Art, Icon, JSON sát thương và 3D AssetBundle zero-copy).</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div class="champ-grid">
+        <article class="champ-card">
+          <div class="champ-art">
+            <img src="/assets/hsin-splash.png" alt="Hsin" />
+            <div class="champ-name-overlay">
+              <h3>HSIN</h3>
+              <span class="badge badge-gold" style="margin:0;">Sát Thủ • Hóa Cáo</span>
+            </div>
+          </div>
+          <div class="champ-body">
+            <p>Cơ động vượt địa hình cực nhanh với khả năng biến hình Cáo miễn nhiễm sát thương, dồn sát thương diện rộng và lướt né chiêu linh hoạt.</p>
+            <div class="skills-row">
+              <div class="skill-chip"><img src="/assets/skill-hsin-q.png" alt="Q" /><span>Q • Hóa Cáo</span></div>
+              <div class="skill-chip"><img src="/assets/skill-hsin-e.png" alt="E" /><span>E • Đột Kích</span></div>
+              <div class="skill-chip"><img src="/assets/skill-hsin-r.png" alt="R" /><span>R • Tuyệt Kỹ</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="champ-card">
+          <div class="champ-art">
+            <img src="/assets/nakroth-splash.png" alt="Nakroth" />
+            <div class="champ-name-overlay">
+              <h3>NAKROTH</h3>
+              <span class="badge badge-azure" style="margin:0;">Đấu Sĩ • Ám Sát</span>
+            </div>
+          </div>
+          <div class="champ-body">
+            <p>Bậc thầy áp sát và kiểm soát điểm cờ với chuỗi lướt liên hoàn tốc độ cao, hất tung mục tiêu và tung đòn kết liễu chớp nhoáng.</p>
+            <div class="skills-row">
+              <div class="skill-chip"><img src="/assets/skill-nakroth-q.png" alt="Q" /><span>Q • Bồi Thẩm Đoàn</span></div>
+              <div class="skill-chip"><img src="/assets/skill-nakroth-e.png" alt="E" /><span>E • Nguồn Cơn Rắc Rối</span></div>
+              <div class="skill-chip"><img src="/assets/skill-nakroth-r.png" alt="R" /><span>R • Gươm Hành Quyết</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="guide" class="container" style="padding-top: 16px;">
+      <div class="section-head">
+        <h2>HƯỚNG DẪN CÀI ĐẶT &amp; CHƠI ONLINE</h2>
+        <p>Chỉ mất 3 bước để tham gia chiến trường 5v5 qua Dedicated Server.</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h4>Tải 1 File Cài Đặt .EXE</h4>
+          <p>Bấm tải <strong><code>WutheringImpact-Setup.exe</code></strong> ở trên (~40 KB) và mở trực tiếp, không cần giải nén.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h4>Chọn Thư Mục Cài &amp; Lưu .WAD</h4>
+          <p>Để mặc định <code>C:\Program Files\WutheringImpact</code> hoặc chọn đường dẫn riêng cho các tệp <code>.wad</code>. Trình cài đặt tự tải, kiểm tra SHA-256 và tạo biểu tượng ngoài Desktop.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h4>Đăng Nhập &amp; Vào Trận</h4>
+          <p>Mở <strong>Wuthering Impact</strong> từ Desktop, đăng ký tài khoản miễn phí và đấu 5v5 qua <strong>Server–Client WebSocket</strong> (mọi bản vá mới về sau sẽ tự Auto-Update ngay trong game).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="manifest" class="container" style="padding-top: 16px;">
+      <div class="section-head">
+        <h2>DANH SÁCH DỮ LIỆU PATCH &amp; GÓI .WAD TRÊN SERVER</h2>
+        <p id="releaseNotesText">Đang tải manifest cập nhật từ máy chủ...</p>
+        <div class="gold-rule"></div>
+      </div>
+
+      <div class="manifest-wrap">
+        <div class="manifest-toolbar">
+          <div>
+            <strong style="color:var(--gold-300);" id="manifestSummaryTitle">Patch Manifest</strong>
+            <span class="mono" id="manifestUpdatedAt" style="margin-left:12px;"></span>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <a href="/api/patch/manifest" target="_blank" class="btn btn-obsidian btn-sm">Xem JSON Manifest</a>
+            <a href="/health" target="_blank" class="btn btn-obsidian btn-sm">API /health</a>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Đường Dẫn Tệp</th>
+                <th>Loại</th>
+                <th>Dung Lượng</th>
+                <th>SHA-256</th>
+                <th>Tải Lẻ</th>
+              </tr>
+            </thead>
+            <tbody id="manifestTableBody">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">Đang tải danh sách dữ liệu...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Wuthering Impact — Chiến Trường Chiếm Cờ 5v5</strong></p>
+    <p style="margin-top:6px;">
+      Dedicated Server &amp; CDN Patcher đang vận hành tại <code id="footerHttpUrl">https://www.9tpmcr.id.vn</code> • WebSocket <code id="footerWsUrl">wss://www.9tpmcr.id.vn/ws</code>
+    </p>
+  </footer>
+
+  <script>
+    function fmtBytes(b) {
+      if (!b || b < 0) return '0 B';
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + ' MB';
+      return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    }
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch('/health', { cache: 'no-store' });
+        const d = await res.json();
+        document.getElementById('navStatusText').textContent = `SERVER ONLINE • v${d.gameVersion}`;
+        document.getElementById('metricVersion').textContent = `v${d.gameVersion}`;
+        document.getElementById('metricRooms').textContent = String(d.activeRooms ?? 0);
+        document.getElementById('metricPlayers').textContent = String(d.connectedClients ?? 0);
+      } catch (e) {
+        document.getElementById('navStatusText').textContent = 'MẤT KẾT NỐI SERVER';
+        document.getElementById('navStatusDot').style.background = '#ff5b69';
+      }
+    }
+
+    async function loadDownloads() {
+      try {
+        const res = await fetch('/api/downloads', { cache: 'no-store' });
+        const d = await res.json();
+        const installer = d.installer;
+        const launcher = d.launcher;
+        const full = d.full;
+
+        const btnI = document.getElementById('btnDownloadInstaller');
+        const heroI = document.getElementById('heroBtnInstaller');
+        const txtI = document.getElementById('installerSizeText');
+        if (installer && installer.available) {
+          txtI.textContent = fmtBytes(installer.size);
+          btnI.href = installer.url;
+          btnI.classList.remove('btn-disabled');
+          heroI.href = installer.url;
+          heroI.textContent = `⬇ TẢI BỘ CÀI ĐẶT .EXE (${fmtBytes(installer.size)})`;
+        } else {
+          txtI.textContent = 'Đang chuẩn bị...';
+        }
+
+        const btnL = document.getElementById('btnDownloadLauncher');
+        const txtL = document.getElementById('launcherSizeText');
+        if (launcher && launcher.available) {
+          txtL.textContent = fmtBytes(launcher.size);
+          btnL.href = launcher.url;
+          btnL.classList.remove('btn-disabled');
+        } else {
+          txtL.textContent = 'Chưa có';
+        }
+
+        const btnF = document.getElementById('btnDownloadFull');
+        const heroF = document.getElementById('heroBtnFull');
+        const txtF = document.getElementById('fullSizeText');
+        if (full && full.available) {
+          txtF.textContent = fmtBytes(full.size);
+          btnF.href = full.url;
+          btnF.classList.remove('btn-disabled');
+          heroF.href = full.url;
+          heroF.textContent = `📦 TẢI BẢN PORTABLE (${fmtBytes(full.size)})`;
+        } else {
+          txtF.textContent = 'Chưa có';
+        }
+      } catch (e) {
+        document.getElementById('installerSizeText').textContent = 'Lỗi tải thông tin';
+        document.getElementById('launcherSizeText').textContent = '---';
+        document.getElementById('fullSizeText').textContent = '---';
+      }
+    }
+
+    (function initOriginLabels() {
+      const origin = window.location.origin;
+      const wsOrigin = origin.replace(/^http/, 'ws') + '/ws';
+      const fHttp = document.getElementById('footerHttpUrl');
+      const fWs = document.getElementById('footerWsUrl');
+      if (fHttp) fHttp.textContent = origin;
+      if (fWs) fWs.textContent = wsOrigin;
+    })();
+
+    async function loadManifest() {
+      try {
+        const res = await fetch('/api/patch/manifest', { cache: 'no-store' });
+        const m = await res.json();
+        const files = Array.isArray(m.files) ? m.files : [];
+        document.getElementById('metricDataSize').textContent = fmtBytes(m.totalBytes || 0);
+        document.getElementById('releaseNotesText').textContent =
+          `Phiên bản v${m.gameVersion || '1.0.0'} • ${m.releaseNotes || 'Dữ liệu trò chơi mới nhất.'}`;
+        document.getElementById('manifestSummaryTitle').textContent =
+          `Patch v${m.gameVersion || '1.0.0'} (${files.length} tệp • ${fmtBytes(m.totalBytes || 0)})`;
+        document.getElementById('manifestUpdatedAt').textContent =
+          m.generatedAtUtc ? `Cập nhật: ${new Date(m.generatedAtUtc).toLocaleString('vi-VN')}` : '';
+
+        const tbody = document.getElementById('manifestTableBody');
+        if (files.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">Chưa có tệp nào trong patches/current/.</td></tr>';
+          return;
+        }
+
+        // Prioritize .wad files at top for clarity
+        const sorted = [...files].sort((a, b) => {
+          if (a.category !== b.category) return a.category === 'wad' ? -1 : 1;
+          return (b.size || 0) - (a.size || 0);
+        });
+
+        tbody.innerHTML = sorted.map((f) => {
+          const isWad = f.category === 'wad';
+          const badge = isWad
+            ? '<span class="badge badge-emerald" style="margin:0;">WAD Hot-Patch</span>'
+            : '<span class="badge badge-azure" style="margin:0;">Core Client</span>';
+          const shortSha = (f.sha256 || '').slice(0, 14) + '...';
+          return `<tr>
+            <td><code>${f.relativePath}</code></td>
+            <td>${badge}</td>
+            <td>${fmtBytes(f.size)}</td>
+            <td class="mono" title="${f.sha256 || ''}">${shortSha}</td>
+            <td><a href="${f.url}" style="color:var(--gold-300);font-weight:700;">Tải xuống</a></td>
+          </tr>`;
+        }).join('');
+      } catch (e) {
+        document.getElementById('manifestTableBody').innerHTML =
+          '<tr><td colspan="5" style="text-align:center;color:#ff5b69;">Không tải được manifest từ máy chủ.</td></tr>';
+      }
+    }
+
+    refreshHealth();
+    loadDownloads();
+    loadManifest();
+    setInterval(refreshHealth, 10000);
+  </script>
+</body>
+</html>

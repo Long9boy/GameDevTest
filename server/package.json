@@ -1,0 +1,13 @@
+{
+  "name": "gamedev-dedicated-server",
+  "version": "1.0.0",
+  "description": "Dedicated Client-Server game relay, room/auth API, and League-of-Legends-style WAD auto-update patch server.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "gen-manifest": "node generate_patch_manifest.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
